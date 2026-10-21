@@ -67,6 +67,11 @@ namespace WrathTactics.Tests {
         }
 
         [Fact]
+        public void Is_visible_reads_as_yes_no() =>
+            Assert.Equal("Enemy: Is visible: No", RuleSummary.DescribeCondition(
+                Cond(ConditionSubject.Enemy, ConditionProperty.IsVisible, ConditionOperator.Equal, "false"), Names));
+
+        [Fact]
         public void A_count_is_not_mistaken_for_an_ally_or_an_amount() {
             Assert.Equal("Enemy count >= 3: Hit margin (AB – AC) >= -10", RuleSummary.DescribeCondition(
                 Cond(ConditionSubject.EnemyCount, ConditionProperty.ABMinusAC, ConditionOperator.GreaterOrEqual, "-10", "3"), Names));

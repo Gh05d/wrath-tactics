@@ -170,6 +170,11 @@ namespace WrathTactics.Engine {
         }
 
         public static bool HasConditionByName(UnitEntityData unit, string conditionName) {
+            switch (conditionName?.ToLowerInvariant()) {
+                // No UnitCondition exists for these: detected via the buff components that flip the faction.
+                case "dominated": return ControlEffects.IsDominated(unit);
+                case "charmed":   return ControlEffects.IsCharmed(unit);
+            }
             return TryParseConditionName(conditionName, out var cond) && unit.State.HasCondition(cond);
         }
 
