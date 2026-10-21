@@ -163,6 +163,7 @@
   "condition.resourceAmount": "Quantité",
   "bool.yes": "Oui",
   "bool.no": "Non",
+  "condition.resistAmount": "Résist. min.",
 
   "enum.subject.Self": "Soi",
   "enum.subject.Ally": "Allié",

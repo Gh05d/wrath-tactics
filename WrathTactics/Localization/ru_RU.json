@@ -163,6 +163,7 @@
   "condition.resourceAmount": "Кол-во",
   "bool.yes": "Да",
   "bool.no": "Нет",
+  "condition.resistAmount": "Мин. сопр.",
 
   "enum.subject.Self": "Себя",
   "enum.subject.Ally": "Союзник",
