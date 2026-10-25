@@ -230,6 +230,7 @@
   "enum.property.ImmuneToEnergy": "免疫能量",
   "enum.property.HasEnergyResistance": "能量抗性",
   "enum.property.EnemyHDMinusPartyLevel": "生命骰 – 队伍最高",
+  "enum.property.EnemyHDMinusPartyMedian": "生命骰 – 队伍中位数",
 
   "enum.action.CastSpell": "施放法术",
   "enum.action.CastAbility": "使用能力",
@@ -425,6 +426,7 @@
   "help.property.HasDescriptorEffect": "受到该类型的任意效果影响, 不论具体是哪种毒素、疾病或流血。",
   "help.property.ImmuneToEnergy": "对该类伤害完全免疫。仅有抗力不算。",
   "help.property.EnemyHDMinusPartyLevel": "敌人的生命骰减去队伍最高等级。大于 0 表示其等级高于你们。 队伍的神话等级也计算在内。",
+  "help.property.EnemyHDMinusPartyMedian": "敌人的生命骰减去队伍等级的中位数, 因此单个高等级角色不会影响结果。宠物不计算在内。队伍的神话等级也计算在内。",
   "help.action.CastSpell": "使用法术书、魔杖、卷轴或药水施放法术。",
   "help.action.CastAbility": "使用角色的能力, 例如破邪斩或引导能量。",
   "help.action.UseItem": "使用带有能力的物品, 来自快捷栏或物品栏。",
