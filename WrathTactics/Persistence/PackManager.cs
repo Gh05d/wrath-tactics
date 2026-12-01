@@ -20,6 +20,8 @@ namespace WrathTactics.Persistence {
         public static List<TacticsPack> LoadAll() => LoadAllFrom(PackDir);
         public static bool Save(TacticsPack pack) => SaveTo(PackDir, pack);
         public static bool Delete(string packId) => DeleteFrom(PackDir, packId);
+        public static int SeedDefaults(IEnumerable<TacticsPack> defaults, Func<string, bool> presetExists) =>
+            SeedDefaultsIn(PackDir, defaults, presetExists);
 
         // --- Testable core (no Game API; pure file + JSON) ---
 
@@ -39,6 +41,63 @@ namespace WrathTactics.Persistence {
                 }
             }
             return result.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        internal const string SeedSentinelName = ".seeded-defaults";
+
+        /// <summary>
+        /// Writes every default pack whose id has never been seeded into this directory.
+        /// The sentinel file lists the ids ever seeded (one per line), so a pack the user
+        /// deleted stays deleted, an edited one is never overwritten, and a default added
+        /// in a later version slots in once — the same contract as PresetRegistry.SeedDefaults.
+        /// Members whose preset is gone (the user deleted that default preset) are left out,
+        /// so a seeded pack never carries an unresolvable member; a pack with no member left
+        /// is not written but still marked seeded. Returns how many packs were written.
+        /// </summary>
+        internal static int SeedDefaultsIn(string dir, IEnumerable<TacticsPack> defaults, Func<string, bool> presetExists) {
+            var sentinelPath = Path.Combine(dir, SeedSentinelName);
+            var seeded = new HashSet<string>();
+            try {
+                if (File.Exists(sentinelPath)) {
+                    foreach (var line in File.ReadAllLines(sentinelPath)) {
+                        var id = line?.Trim();
+                        if (!string.IsNullOrEmpty(id)) seeded.Add(id);
+                    }
+                }
+            } catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
+                // Unreadable sentinel: seeding now could resurrect packs the user deleted.
+                Log.Persistence.Warn($"Cannot read pack seed sentinel {sentinelPath}: {ex.Message} — skipping default packs");
+                return 0;
+            }
+
+            int written = 0;
+            bool sentinelChanged = false;
+            foreach (var pack in defaults) {
+                if (pack == null || string.IsNullOrEmpty(pack.Id) || seeded.Contains(pack.Id)) continue;
+
+                if (!File.Exists(Path.Combine(dir, $"{pack.Id}.json"))) {
+                    var members = pack.PresetIds.Where(presetExists).ToList();
+                    if (members.Count > 0) {
+                        pack.PresetIds = members;
+                        // A failed write is not marked seeded, so the next start retries it.
+                        if (!SaveTo(dir, pack)) continue;
+                        written++;
+                    }
+                }
+                seeded.Add(pack.Id);
+                sentinelChanged = true;
+            }
+
+            if (sentinelChanged) {
+                try {
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllLines(sentinelPath, seeded.OrderBy(id => id, StringComparer.Ordinal));
+                } catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
+                    Log.Persistence.Warn($"Failed to write pack seed sentinel {sentinelPath}: {ex.Message}");
+                }
+            }
+            if (written > 0) Log.Persistence.Info($"Seeded {written} default pack(s)");
+            return written;
         }
 
         /// <summary>

@@ -16,6 +16,8 @@ namespace WrathTactics.Engine {
         static Dictionary<string, TacticsPack> packs;
 
         public static void Reload() {
+            // Presets are seeded first (Main.Load order), so default members resolve here.
+            PackManager.SeedDefaults(DefaultPacks.Build(), id => PresetRegistry.Get(id) != null);
             packs = PackManager.LoadAll().ToDictionary(p => p.Id, p => p);
             Log.Persistence.Info($"PackRegistry loaded {packs.Count} packs");
         }

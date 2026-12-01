@@ -61,6 +61,23 @@ You set the rules once, the mod handles the rest while you focus on positioning 
 A pack is a named, colour-coded bundle of presets — a reusable "loadout" you can apply to any
 companion or pet. Packs live on their own **Packs** tab, after Presets.
 
+**Built-in packs.** Five starter packs are there after installing, each made of presets you can
+open and change on the Presets tab:
+
+| Pack | Rules, in priority order |
+|---|---|
+| **Survival Basics** | Emergency self-heal below 30% HP · patch up after combat (spells and class abilities only, no potions or scrolls) · splash weapons against swarms · attack sleeping or paralyzed enemies. Works on any character. |
+| **Party Healer** | Breath of Life on a dead ally · emergency self-heal · Channel Energy when 2+ allies are below 60% · heal the most wounded ally below 50% · Lesser Restoration on ability damage · heal the party after combat. |
+| **Frontliner** | Emergency self-heal · attack sleeping or paralyzed enemies · Smite Evil · intercept the nearest enemy that is attacking an ally · otherwise attack the highest threat. |
+| **Archer** | Step away when an enemy is in melee with you · finish enemies below 30% HP · focus enemy spellcasters · focus enemy archers. |
+| **Blaster & Control** | Mirror Image when an enemy targets you · Fireball on the largest enemy cluster in the first two rounds (3+ enemies) · Haste against 3+ enemies · Hold Person on the humanoid with the lowest Will · Slow when 3+ enemies are not slowed. |
+
+A rule whose spell or ability the character does not have is simply skipped, so a pack never
+breaks a character it does not quite fit. Treat the packs as a starting point: delete what you
+don't want, or edit the presets. A pack or preset you delete does not come back with an update.
+Fireball does not spare your own party, which is why the built-in rule only fires in the opening
+rounds.
+
 - **Create one** on the **Packs** tab: hit **+ New Pack**, name it, pick a colour with the
   swatch, then open **Rules** and add existing presets to it — or build it later from a rule
   list, see below.

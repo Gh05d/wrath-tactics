@@ -63,6 +63,7 @@ WrathTactics/
     ClassProvider      # SSoT for HasClass dropdown + matching
     CommonBuffRegistry # Shared buff blueprint lookup table
     DefaultPresets     # Factory for built-in presets (seeded once via .seeded-defaults)
+    DefaultPacks       # Factory for built-in packs (members = DefaultPresets ids; own sentinel in Packs/)
     BuffBlueprintProvider # Buff blueprint data for condition checks
     PresetRegistry     # Built-in rule presets (heal, buff, attack patterns)
     PackRegistry       # Rule packs: cache, apply/sync planning, preset-delete cascade
