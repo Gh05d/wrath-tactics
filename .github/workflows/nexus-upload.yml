@@ -36,7 +36,7 @@ jobs:
       - name: Get zip filename, version and description
         env:
           GH_TOKEN: ${{ github.token }}
-          NEXUS_DESC_MAX: "1000"
+          NEXUS_DESC_MAX: "500"
         run: |
           echo "ZIP_FILE=$(ls *.zip)" >> "$GITHUB_ENV"
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
