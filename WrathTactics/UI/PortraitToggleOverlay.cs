@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HarmonyLib;
 using Kingmaker;
 using Kingmaker.UI.MVVM._ConsoleView.Party;
 using Kingmaker.UI.MVVM._PCView.Party;
@@ -10,24 +11,35 @@ using UnityEngine.UI;
 using WrathTactics.Persistence;
 
 namespace WrathTactics.UI {
-    // Attaches PortraitToggleBadge to every party portrait cell. Discovery is
-    // component-type based (no stable name-path exists — cells are prefab
-    // clones) and throttled; per-frame work is only the cheap state refresh.
-    // Covers both the PC and the console/gamepad view tree via the shared
-    // ViewBase<PartyCharacterVM> base.
+    // Attaches PortraitToggleBadge to every party portrait cell. Cells announce
+    // themselves through Harmony postfixes on their BindViewImplementation overrides
+    // (PC and console/gamepad view tree, both ViewBase<PartyCharacterVM>) and are
+    // queued; Sync attaches badges on the main thread, per-frame work is only the cheap
+    // state refresh. Pooled cells re-bind on paging/party changes and simply re-queue;
+    // EnsureBadge skips cells that already carry a badge.
+    //
+    // NEVER poll with Object.FindObjectsOfType: it walks every loaded object, and the
+    // former 1 s poll (two scans, since v1.23.0) caused rhythmic frame spikes on slow
+    // CPUs (Nexus report 2026-12, same cause as Kingmaker Tactics 2026-10-06, where one
+    // scan cost ~90 ms on the deck). One scan runs once per mod load, for cells bound
+    // before the patches existed (mod enabled mid-session).
     public static class PortraitToggleOverlay {
-        const float DiscoveryInterval = 1f;
-        static float discoveryTimer;
+        const string BadgeName = "WT_PortraitToggle";
         static readonly List<PortraitToggleBadge> badges = new List<PortraitToggleBadge>();
+        static readonly List<ViewBase<PartyCharacterVM>> pending = new List<ViewBase<PartyCharacterVM>>();
+        static bool initialScanDone;
 
         public static void Sync(float delta) {
             if (Game.Instance?.UI?.Canvas == null) return;
 
-            discoveryTimer -= delta;
-            if (discoveryTimer <= 0f) {
-                discoveryTimer = DiscoveryInterval;
+            if (!initialScanDone || pending.Count > 0) {
                 var t = Logging.FrameProbe.Start();
-                Discover();
+                if (!initialScanDone) {
+                    initialScanDone = true;
+                    pending.AddRange(Object.FindObjectsOfType<PartyCharacterPCView>());
+                    pending.AddRange(Object.FindObjectsOfType<PartyCharacterConsoleView>());
+                }
+                AttachPending();
                 Logging.FrameProbe.Add(Logging.FrameProbe.Section.Discover, t);
             }
 
@@ -48,25 +60,37 @@ namespace WrathTactics.UI {
                     UnityEngine.Object.Destroy(badges[i].gameObject);
             }
             badges.Clear();
-            discoveryTimer = 0f;
+            pending.Clear();
+            initialScanDone = false;
         }
 
-        static void Discover() {
+        static void AttachPending() {
             // FontScale is lazily refreshed by TacticsPanel.Toggle() only —
             // badges are usually created before any panel open, so refresh
             // here or 22f * FontScale silently multiplies by a stale 1.0.
             UIHelpers.RefreshFontScale();
 
-            foreach (var cell in Object.FindObjectsOfType<PartyCharacterPCView>())
+            foreach (var cell in pending) {
+                if (cell == null) continue; // destroyed before this frame
                 EnsureBadge(cell);
-            foreach (var cell in Object.FindObjectsOfType<PartyCharacterConsoleView>())
-                EnsureBadge(cell);
+            }
+            pending.Clear();
+        }
+
+        [HarmonyPatch(typeof(PartyCharacterPCView), nameof(PartyCharacterPCView.BindViewImplementation))]
+        static class PartyCharacterPCViewBindPatch {
+            static void Postfix(PartyCharacterPCView __instance) => pending.Add(__instance);
+        }
+
+        [HarmonyPatch(typeof(PartyCharacterConsoleView), nameof(PartyCharacterConsoleView.BindViewImplementation))]
+        static class PartyCharacterConsoleViewBindPatch {
+            static void Postfix(PartyCharacterConsoleView __instance) => pending.Add(__instance);
         }
 
         static void EnsureBadge(ViewBase<PartyCharacterVM> cell) {
-            if (cell.transform.Find("WT_PortraitToggle") != null) return;
+            if (cell.transform.Find(BadgeName) != null) return;
 
-            var (go, rect) = UIHelpers.Create("WT_PortraitToggle", cell.transform);
+            var (go, rect) = UIHelpers.Create(BadgeName, cell.transform);
             rect.SetAnchor(0, 0, 1, 1); // point-anchor at the cell's top-left corner
             float size = 22f * UIHelpers.FontScale;
             rect.sizeDelta = new Vector2(size, size);

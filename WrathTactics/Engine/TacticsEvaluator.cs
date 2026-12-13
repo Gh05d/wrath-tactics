@@ -14,6 +14,7 @@ using WrathTactics.Persistence;
 namespace WrathTactics.Engine {
     public static class TacticsEvaluator {
         static float lastTickTime;
+        static float lastTickRealTime = float.NegativeInfinity;
         static float combatStartTime;
         static bool wasInCombat;
         static bool forceNextTick;
@@ -85,8 +86,15 @@ namespace WrathTactics.Engine {
                 ? config.TickIntervalSeconds
                 : config.OutOfCombatTickIntervalSeconds;
             if (!forceNextTick && gameTimeSec - lastTickTime < interval) return;
+            // Resting and global-map travel advance game time by many seconds per frame,
+            // so out of combat the game-time interval alone passed every frame
+            // (Kingmaker Tactics deck log 2026-10-03: 60 evaluations/s). Out of combat
+            // the interval is therefore also a real-time floor.
+            float realTime = UnityEngine.Time.unscaledTime;
+            if (!forceNextTick && !inCombat && realTime - lastTickRealTime < interval) return;
             forceNextTick = false;
             lastTickTime = gameTimeSec;
+            lastTickRealTime = realTime;
 
             tickCounter++;
             int evaluableUnits = 0;
@@ -560,6 +568,7 @@ namespace WrathTactics.Engine {
 
         public static void Reset() {
             lastTickTime = 0;
+            lastTickRealTime = float.NegativeInfinity;
             combatStartTime = 0;
             wasInCombat = false;
             forceNextTick = false;
