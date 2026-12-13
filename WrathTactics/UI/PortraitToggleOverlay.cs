@@ -26,7 +26,9 @@ namespace WrathTactics.UI {
             discoveryTimer -= delta;
             if (discoveryTimer <= 0f) {
                 discoveryTimer = DiscoveryInterval;
+                var t = Logging.FrameProbe.Start();
                 Discover();
+                Logging.FrameProbe.Add(Logging.FrameProbe.Section.Discover, t);
             }
 
             bool show = ConfigManager.Current.ShowPortraitToggles;
