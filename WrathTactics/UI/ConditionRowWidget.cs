@@ -461,12 +461,16 @@ namespace WrathTactics.UI {
         static bool IsSpellSlotsProperty(ConditionProperty p) =>
             p == ConditionProperty.SpellSlotsAtLevel || p == ConditionProperty.SpellSlotsAboveLevel;
 
-        // Value2 means different things per property (SpellSlots min count vs. ally pin
-        // vs. count threshold). A value typed under one meaning must not leak into
-        // another, so entering or leaving a SpellSlots property drops it.
+        // Value2 is an optional amount typed by the user (empty = "at least one").
+        static bool HasOptionalAmount(ConditionProperty p) =>
+            IsSpellSlotsProperty(p) || p == ConditionProperty.Resource;
+
+        // Value2 means different things per property (SpellSlots min count / Resource amount
+        // vs. ally pin vs. count threshold). A value typed under one meaning must not leak
+        // into another, so entering or leaving one of those properties drops it.
         void ClearValue2OnSlotCountSwitch(ConditionProperty oldProperty) {
             if (oldProperty == condition.Property) return;
-            if (IsSpellSlotsProperty(oldProperty) || IsSpellSlotsProperty(condition.Property))
+            if (HasOptionalAmount(oldProperty) || HasOptionalAmount(condition.Property))
                 condition.Value2 = "";
         }
 

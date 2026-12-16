@@ -506,6 +506,13 @@ namespace WrathTactics.Engine {
                     reason = $"foreign attack in {occupied} ordered by the player";
                     return true;
                 }
+                // A full attack lands its swings one after another (UnitAttack.m_AllAttacks).
+                // Once the first has acted the action is spent, so cancelling now would only
+                // throw the remaining swings away. Let it finish.
+                if (cmd is UnitAttack && !own && cmd.IsActed && issuing != UnitCommand.CommandType.Move) {
+                    reason = $"foreign attack in {occupied} already landing its swings";
+                    return true;
+                }
                 var verdict = ActionSlots.CheckConflict(issuing, occupied, cmd.IsStarted, approaching, own, isCast, issuingOnCooldown, standardRemaining);
                 string what = (own ? "own " : "foreign ") + (cmd is UnitUseAbility ua ? (ua.Ability?.Name ?? "ability") : "attack");
                 switch (verdict) {
