@@ -69,12 +69,19 @@ namespace WrathTactics.UI {
             PopupSelector.CreateInRow(root, "Subject", 0.15f, subjectNames,
                 (int)condition.Subject, v => {
                     var oldProperty = condition.Property;
+                    bool wasCountSubject = IsCountSubject(condition.Subject);
                     condition.Subject = (ConditionSubject)v;
                     // Reset property to first valid for new subject
                     var validProps = GetPropertiesForSubject(condition.Subject);
                     if (!validProps.Contains(condition.Property) && validProps.Count > 0)
                         condition.Property = validProps[0];
                     ClearValue2OnSlotCountSwitch(oldProperty);
+                    ClearValue2OnEnergyResistSwitch(oldProperty);
+                    // Count subjects keep a count in Value2, other subjects an amount: crossing
+                    // between them with HasEnergyResistance selected must not carry the number over.
+                    if (wasCountSubject != IsCountSubject(condition.Subject)
+                        && condition.Property == ConditionProperty.HasEnergyResistance)
+                        condition.Value2 = "";
                     onChanged?.Invoke();
                     Rebuild();
                 });
@@ -90,6 +97,7 @@ namespace WrathTactics.UI {
                     var oldProperty = condition.Property;
                     if (v < currentProps.Count) condition.Property = currentProps[v];
                     ClearValue2OnSlotCountSwitch(oldProperty);
+                    ClearValue2OnEnergyResistSwitch(oldProperty);
                     onChanged?.Invoke();
                     Rebuild();
                 });
@@ -272,8 +280,11 @@ namespace WrathTactics.UI {
                     || condition.Property == ConditionProperty.ImmuneToEnergy
                     || condition.Property == ConditionProperty.HasEnergyResistance;
                 bool isCastOnByAlly = condition.Property == ConditionProperty.IsBeingCastOnByAlly;
-                bool usesEqOp = isHasCondition || isCreatureType || isBuffProp || isAlignment || isHasClass || isDescOrEnergy
-                    || isCastOnByAlly;
+                // HasEnergyResistance on single-unit subjects takes a full operator plus an optional
+                // Value2 amount ("Fire >= 20"); empty amount = legacy "has resistance" with =/!=.
+                bool isEnergyResist = condition.Property == ConditionProperty.HasEnergyResistance;
+                bool usesEqOp = isHasCondition || isCreatureType || isBuffProp || isAlignment || isHasClass
+                    || (isDescOrEnergy && !isEnergyResist) || isCastOnByAlly;
                 bool isBoolProperty = condition.Property == ConditionProperty.IsDead
                     || condition.Property == ConditionProperty.IsDowned
                     || condition.Property == ConditionProperty.IsInCombat
@@ -338,10 +349,19 @@ namespace WrathTactics.UI {
                     var deLabels = GetValueLabelsForProperty(condition.Property);
                     int deIdx = deKeys.IndexOf(condition.Value);
                     if (deIdx < 0) { deIdx = 0; condition.Value = deKeys[0]; }
-                    PopupSelector.CreateInRow(root, "DescEnergyValue", 0.43f, deLabels, deIdx, v => {
+                    PopupSelector.CreateInRow(root, "DescEnergyValue", isEnergyResist ? 0.23f : 0.43f, deLabels, deIdx, v => {
                         condition.Value = deKeys[v];
                         onChanged?.Invoke();
                     });
+                    if (isEnergyResist) {
+                        var resistAmountInput = UIHelpers.CreateTMPInputFieldInRow(root, "ResistAmount",
+                            60f, 0.14f, condition.Value2 ?? "", 16f,
+                            TMP_InputField.ContentType.IntegerNumber, "condition.resistAmount".i18n());
+                        resistAmountInput.onEndEdit.AddListener(v => {
+                            condition.Value2 = v;   // empty allowed: returns to legacy "has resistance"
+                            onChanged?.Invoke();
+                        });
+                    }
                 } else if (isHasClass) {
                     var entries = ClassProvider.GetAll();
                     var labels = entries.Select(e => e.Label).ToList();
@@ -461,6 +481,9 @@ namespace WrathTactics.UI {
         static bool IsSpellSlotsProperty(ConditionProperty p) =>
             p == ConditionProperty.SpellSlotsAtLevel || p == ConditionProperty.SpellSlotsAboveLevel;
 
+        static bool IsCountSubject(ConditionSubject s) =>
+            s == ConditionSubject.AllyCount || s == ConditionSubject.EnemyCount;
+
         // Value2 is an optional amount typed by the user (empty = "at least one").
         static bool HasOptionalAmount(ConditionProperty p) =>
             IsSpellSlotsProperty(p) || p == ConditionProperty.Resource;
@@ -471,6 +494,15 @@ namespace WrathTactics.UI {
         void ClearValue2OnSlotCountSwitch(ConditionProperty oldProperty) {
             if (oldProperty == condition.Property) return;
             if (HasOptionalAmount(oldProperty) || HasOptionalAmount(condition.Property))
+                condition.Value2 = "";
+        }
+
+        // HasEnergyResistance stores a resistance amount in Value2; a value typed under another
+        // meaning (ally pin, count) must not leak in or out, so entering/leaving it drops Value2.
+        void ClearValue2OnEnergyResistSwitch(ConditionProperty oldProperty) {
+            if (oldProperty == condition.Property) return;
+            if (oldProperty == ConditionProperty.HasEnergyResistance
+                || condition.Property == ConditionProperty.HasEnergyResistance)
                 condition.Value2 = "";
         }
 
