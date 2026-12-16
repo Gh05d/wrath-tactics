@@ -50,6 +50,24 @@ namespace WrathTactics.Engine {
             Log.Engine.Trace($"  reactive tick requested: {reason}");
         }
 
+        /// <summary>
+        /// Party-AI attacks a ready rule is waiting for (see HasCrossSlotConflict). A full
+        /// attack fills the whole round and the next one lands its first swing as little as
+        /// 70 ms later (deck 2026-12-16), so polling misses the gap between the two. The end
+        /// of the awaited attack therefore triggers the evaluation itself.
+        /// </summary>
+        static readonly HashSet<UnitCommand> awaitedAttacks = new HashSet<UnitCommand>();
+
+        /// <summary>Called for every ended command. No ReactiveTickMinSpacing here: each
+        /// awaited attack has acted and ends once, so this cannot loop, and a suppressed
+        /// request would cost the waiting rule a whole round.</summary>
+        internal static void OnCommandEnded(UnitCommand command, string reason) {
+            if (awaitedAttacks.Count == 0 || !awaitedAttacks.Remove(command)) return;
+            if (forceNextTick || !Game.Instance.Player.IsInCombat) return;
+            forceNextTick = true;
+            Log.Engine.Trace($"  reactive tick requested: awaited {reason}");
+        }
+
         public static void Tick(float gameTimeSec) {
             bool inCombat = Game.Instance.Player.IsInCombat;
 
@@ -58,6 +76,7 @@ namespace WrathTactics.Engine {
             // cleanup with cooldowns honored.
             if (!inCombat && wasInCombat) {
                 wasInCombat = false;
+                awaitedAttacks.Clear();
                 PlayerCommandGuard.Reset();
                 ActiveRuleTracker.Reset();
                 Log.Engine.Info("Combat ended");
@@ -500,17 +519,19 @@ namespace WrathTactics.Engine {
                 bool isCast = cmd is UnitUseAbility;
                 // Every command the party AI issues carries an AiAction (AiBrainController.
                 // SelectAction sets it before Commands.Run, IL-verified); a click never does.
-                // So an attack without one is the player's order: leave it alone, as before.
-                // (Move keeps overriding it, unchanged.)
+                // So an attack without one is the player's order, or the weapon attack a
+                // touch spell delivers (Spellstrike; UnitUseAbility creates it without one):
+                // leave it alone, as before. (Move keeps overriding it, unchanged.)
                 if (cmd is UnitAttack && !own && cmd.AiAction == null && issuing != UnitCommand.CommandType.Move) {
-                    reason = $"foreign attack in {occupied} ordered by the player";
+                    reason = $"foreign attack in {occupied} not started by the party AI";
                     return true;
                 }
                 // A full attack lands its swings one after another (UnitAttack.m_AllAttacks).
                 // Once the first has acted the action is spent, so cancelling now would only
-                // throw the remaining swings away. Let it finish.
+                // throw the remaining swings away. Wait for its end (OnCommandEnded).
                 if (cmd is UnitAttack && !own && cmd.IsActed && issuing != UnitCommand.CommandType.Move) {
                     reason = $"foreign attack in {occupied} already landing its swings";
+                    awaitedAttacks.Add(cmd);
                     return true;
                 }
                 var verdict = ActionSlots.CheckConflict(issuing, occupied, cmd.IsStarted, approaching, own, isCast, issuingOnCooldown, standardRemaining);
@@ -609,6 +630,7 @@ namespace WrathTactics.Engine {
             tickCounter = 0;
             cooldowns.Clear();
             issued.Clear();
+            awaitedAttacks.Clear();
             lastReactiveTickTime = 0;
             ActiveRuleTracker.Reset();
             ConditionEvaluator.ResetEngagedTraceCache();

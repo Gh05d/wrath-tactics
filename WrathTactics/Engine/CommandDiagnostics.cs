@@ -40,6 +40,7 @@ namespace WrathTactics.Engine {
             bool acted = command.IsActed || command.Result == UnitCommand.ResultType.Success;
             if (acted && PlayerCommandGuard.IsOurs(command.Executor, command) && command.Executor.IsInCombat)
                 TacticsEvaluator.RequestTick($"{Who(command)} {Describe(command)} ended");
+            TacticsEvaluator.OnCommandEnded(command, $"{Who(command)} {Describe(command)} ended");
         }
 
         internal static bool Relevant(UnitCommand command) {

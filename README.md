@@ -186,7 +186,7 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 - A rule fires when its conditions pass, its target can be resolved and its action is possible right now. If any of those fail, the rule is skipped *for this tick* and the next rule is tried.
 - Each tick a companion may issue at most **one command per action slot** (standard, move, swift, free). So a cast from a higher rule and a swift action from a lower rule can both fire in one tick; two rules that need the same slot: the upper one wins.
 - While a standard-action command (cast, attack, item) is still running, lower rules wait; only rules *above* it may pre-empt it.
-- An attack the party AI started on its own does not hold a rule back as long as its first swing has not happened yet: a rule that fires cancels it, whatever its slot, and the AI attacks again once the rule's command has finished. Once the first swing is done, swift and free rules wait for the rest of the attack. An attack you ordered by hand still holds back swift and standard rules (move rules still override it).
+- An attack the party AI started on its own does not hold a rule back as long as its first swing has not happened yet: a rule that fires cancels it, whatever its slot, and the AI attacks again once the rule's command has finished. Once the first swing is done, swift and free rules wait for the rest of the attack and fire right after it. An attack you ordered by hand still holds back swift and standard rules (move rules still override it).
 - **DoNothing** is the one hard stop: everything below it is ignored while its conditions hold.
 - In combat the lists are re-evaluated every ~3 s (configurable), out of combat every ~2 s — but out of combat only for rules carrying `Combat → IsInCombat → No`.
 - **Cooldown (rounds)**: after the rule fires, it stays quiet for that many 6-second rounds. `0` = may fire every tick.
@@ -225,7 +225,7 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 | **Alignment** | Good / Evil / Lawful / Chaotic / Neutral | Alignment axis. "Neutral" = neither Good nor Evil (LN, N, CN). |
 | **HasClass** | class or group | The unit has at least one level in that class, or belongs to the group: Spellcaster (has any spellbook), Arcane, Divine, Martial (a class that is neither arcane nor divine). |
 | **IsDead** | Yes/No | Truly dead — needs Raise Dead / Breath of Life. A companion who is down but will get up after the fight does **not** count; use **Downed** for that. |
-| **Downed** | Yes/No | Down in combat but not finally dead: the portrait is red and the companion gets up after the fight. Unconscious units (Death's Door) do not count. Ally subjects only. |
+| **Downed** | Yes/No | Down in combat but not finally dead: the portrait is red and the companion gets up after the fight. Unconscious units (Death's Door) do not count. Only possible while the difficulty option that lets fallen companions rise after combat is on; with it off they are truly dead at once, so use **IsDead**. Ally subjects only. |
 | **Is summon** | Yes/No | A summoned monster (Summon Monster, Animate Dead, …) of your party. Pets and companions are not summons. `AllyCount  Is summon = Yes  < 2` means "fewer than two of our summons are out". |
 | **Is pet** | Yes/No | Animal companion, Aivu, skeletal champion, eidolon, clone or similar. |
 | **Wields ranged weapon** | Yes/No | The unit's current weapon is a bow, crossbow, firearm, sling or thrown weapon. Re-checked every tick, so a weapon swap changes it. |
