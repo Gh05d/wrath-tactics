@@ -12,7 +12,7 @@ Read the matching checklist COMPLETELY before adding a new enum member — every
 
 ## New `UnitCondition` in the HasCondition picker (THREE sites)
 
-- **Adding a new `UnitCondition` to HasCondition picker requires THREE sites synced**: `ConditionEvaluator.HasConditionByName` switch (lowercase), `EnumLabels.KeysForCondition` (PascalCase), one i18n entry per locale × 5 files. ([deep-dive](../docs/wrath-api-deep-dive.md#unitcondition-three-sites))
+- **Adding a new `UnitCondition` to HasCondition picker requires THREE sites synced**: `ConditionEvaluator.TryParseConditionName` switch (lowercase; shared by HasCondition and ImmuneToCondition), `EnumLabels.KeysForCondition` (PascalCase), one i18n entry per locale × 5 files. `ConditionNameTests.Every_dropdown_key_parses` catches a missed parser case. ([deep-dive](../docs/wrath-api-deep-dive.md#unitcondition-three-sites))
 
 ## New positional `ConditionProperty` (SIX sites)
 

@@ -114,7 +114,7 @@ Related gotcha: `dotnet build` has been observed to skip rebuild on source-mtime
 
 Adding a new `UnitCondition` to the HasCondition picker requires THREE sites synced:
 
-1. `ConditionEvaluator.HasConditionByName` switch — lowercase string-key match against `condition.Value` (the lookup runs `.ToLowerInvariant()`)
+1. `ConditionEvaluator.TryParseConditionName` switch (shared by HasCondition and ImmuneToCondition since 1.39.0) — lowercase string-key match against `condition.Value` (the lookup runs `.ToLowerInvariant()`)
 2. `EnumLabels.KeysForCondition` — PascalCase key list driving the dropdown
 3. One i18n entry per locale: `enum.condition.<PascalCase>` in all 5 locale files (`en_GB`, `de_DE`, `fr_FR`, `ru_RU`, `zh_CN`)
 
