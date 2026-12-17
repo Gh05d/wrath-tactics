@@ -189,6 +189,7 @@ namespace WrathTactics.UI {
                     || condition.Property == ConditionProperty.HasDescriptorEffect
                     || condition.Property == ConditionProperty.ImmuneToEnergy
                     || condition.Property == ConditionProperty.HasEnergyResistance
+                    || condition.Property == ConditionProperty.ImmuneToCondition
                     || condition.Property == ConditionProperty.IsBeingCastOnByAlly
                     || condition.Property == ConditionProperty.HasClass) {
                     CreateEqOperator(root, 0.06f, "CountEqOp");
@@ -243,7 +244,8 @@ namespace WrathTactics.UI {
                         || condition.Property == ConditionProperty.IsFlanked
                         || condition.Property == ConditionProperty.AbilityDamage
                         || condition.Property == ConditionProperty.NegativeLevels
-                        || condition.Property == ConditionProperty.WieldsRangedWeapon;
+                        || condition.Property == ConditionProperty.WieldsRangedWeapon
+                        || condition.Property == ConditionProperty.IsFlying;
                     condition.Operator = ConditionOperator.Equal;
                     if (isBool) {
                         var yesNo = new List<string> { "bool.yes".i18n(), "bool.no".i18n() };
@@ -270,7 +272,8 @@ namespace WrathTactics.UI {
                 bool isWithinRange = condition.Property == ConditionProperty.WithinRange;
                 bool isDescOrEnergy = condition.Property == ConditionProperty.HasDescriptorEffect
                     || condition.Property == ConditionProperty.ImmuneToEnergy
-                    || condition.Property == ConditionProperty.HasEnergyResistance;
+                    || condition.Property == ConditionProperty.HasEnergyResistance
+                    || condition.Property == ConditionProperty.ImmuneToCondition;
                 bool isCastOnByAlly = condition.Property == ConditionProperty.IsBeingCastOnByAlly;
                 bool usesEqOp = isHasCondition || isCreatureType || isBuffProp || isAlignment || isHasClass || isDescOrEnergy
                     || isCastOnByAlly;
@@ -286,7 +289,8 @@ namespace WrathTactics.UI {
                     || condition.Property == ConditionProperty.IsFlanked
                     || condition.Property == ConditionProperty.AbilityDamage
                     || condition.Property == ConditionProperty.NegativeLevels
-                    || condition.Property == ConditionProperty.WieldsRangedWeapon;
+                    || condition.Property == ConditionProperty.WieldsRangedWeapon
+                    || condition.Property == ConditionProperty.IsFlying;
                 bool needsOperator = !usesEqOp && !isBoolProperty;
 
                 // Operator popup selector
@@ -492,6 +496,7 @@ namespace WrathTactics.UI {
                 case ConditionProperty.HasDescriptorEffect: return EnumLabels.KeysForDescriptorEffect();
                 case ConditionProperty.ImmuneToEnergy:      return EnumLabels.KeysForEnergy();
                 case ConditionProperty.HasEnergyResistance: return EnumLabels.KeysForEnergy();
+                case ConditionProperty.ImmuneToCondition:   return EnumLabels.KeysForCondition();
                 case ConditionProperty.WithinRange:  return RangeBracketNames;
                 default:                             return new List<string>();
             }
@@ -520,6 +525,7 @@ namespace WrathTactics.UI {
                 case ConditionProperty.HasDescriptorEffect: return EnumLabels.LabelsForDescriptorEffect();
                 case ConditionProperty.ImmuneToEnergy:      return EnumLabels.LabelsForEnergy();
                 case ConditionProperty.HasEnergyResistance: return EnumLabels.LabelsForEnergy();
+                case ConditionProperty.ImmuneToCondition:   return EnumLabels.LabelsForCondition();
                 // WithinRange deliberately absent: bracket labels are operator-
                 // dependent — use GetRangeBracketLabels(condition.Operator).
                 default: return new List<string>();
@@ -638,6 +644,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.HasDescriptorEffect,
                         ConditionProperty.ImmuneToEnergy,
                         ConditionProperty.HasEnergyResistance,
+                        ConditionProperty.ImmuneToCondition,
                         ConditionProperty.SpellSlotsAtLevel, ConditionProperty.SpellSlotsAboveLevel,
                         ConditionProperty.Resource,
                         ConditionProperty.Alignment,
@@ -645,6 +652,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.IsSummon,
                         ConditionProperty.IsPet,
                         ConditionProperty.WieldsRangedWeapon,
+                        ConditionProperty.IsFlying,
                         ConditionProperty.AbilityDamage,
                         ConditionProperty.NegativeLevels,
                         ConditionProperty.IsFlanked,
@@ -659,6 +667,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.HasDescriptorEffect,
                         ConditionProperty.ImmuneToEnergy,
                         ConditionProperty.HasEnergyResistance,
+                        ConditionProperty.ImmuneToCondition,
                         ConditionProperty.Alignment,
                         ConditionProperty.HasClass,
                         ConditionProperty.WithinRange,
@@ -667,6 +676,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.IsSummon,
                         ConditionProperty.IsPet,
                         ConditionProperty.WieldsRangedWeapon,
+                        ConditionProperty.IsFlying,
                         ConditionProperty.AbilityDamage,
                         ConditionProperty.NegativeLevels,
                         ConditionProperty.IsFlanked,
@@ -680,6 +690,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.HasDescriptorEffect,
                         ConditionProperty.ImmuneToEnergy,
                         ConditionProperty.HasEnergyResistance,
+                        ConditionProperty.ImmuneToCondition,
                         ConditionProperty.Alignment,
                         ConditionProperty.HasClass,
                         ConditionProperty.WithinRange,
@@ -687,6 +698,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.IsSummon,
                         ConditionProperty.IsPet,
                         ConditionProperty.WieldsRangedWeapon,
+                        ConditionProperty.IsFlying,
                         ConditionProperty.AbilityDamage,
                         ConditionProperty.NegativeLevels,
                         ConditionProperty.IsFlanked,
@@ -716,6 +728,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.HasDescriptorEffect,
                         ConditionProperty.ImmuneToEnergy,
                         ConditionProperty.HasEnergyResistance,
+                        ConditionProperty.ImmuneToCondition,
                         ConditionProperty.CreatureType,
                         ConditionProperty.Alignment,
                         ConditionProperty.HitDice,
@@ -731,6 +744,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.IsSummon,
                         ConditionProperty.IsPet,
                         ConditionProperty.WieldsRangedWeapon,
+                        ConditionProperty.IsFlying,
                         ConditionProperty.IsFlanked,
                         ConditionProperty.AdjacentEnemyCount
                     };
@@ -741,6 +755,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.HasDescriptorEffect,
                         ConditionProperty.ImmuneToEnergy,
                         ConditionProperty.HasEnergyResistance,
+                        ConditionProperty.ImmuneToCondition,
                         ConditionProperty.Alignment,
                         ConditionProperty.HitDice,
                         ConditionProperty.SpellDCMinusSave,
@@ -752,6 +767,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.IsSummon,
                         ConditionProperty.IsPet,
                         ConditionProperty.WieldsRangedWeapon,
+                        ConditionProperty.IsFlying,
                         ConditionProperty.IsFlanked,
                         ConditionProperty.AdjacentEnemyCount
                     };

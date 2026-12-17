@@ -216,6 +216,8 @@
   "enum.property.IsPet": "Питомец",
   "enum.property.WieldsRangedWeapon": "Дальнобойное оружие",
   "enum.property.IsDowned": "Повержен",
+  "enum.property.ImmuneToCondition": "Иммунитет к состоянию",
+  "enum.property.IsFlying": "Летает",
   "enum.property.IsFlanked": "Окружён (атакован с двух сторон)",
   "enum.property.AbilityDamage": "Урон характеристик",
   "enum.property.NegativeLevels": "Отрицательные уровни",

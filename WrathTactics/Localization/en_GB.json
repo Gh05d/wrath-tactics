@@ -216,6 +216,8 @@
   "enum.property.IsPet": "Is pet",
   "enum.property.WieldsRangedWeapon": "Wields ranged weapon",
   "enum.property.IsDowned": "Downed",
+  "enum.property.ImmuneToCondition": "Immune to condition",
+  "enum.property.IsFlying": "Is flying",
   "enum.property.IsFlanked": "Is flanked",
   "enum.property.AbilityDamage": "Ability damage",
   "enum.property.NegativeLevels": "Negative levels",

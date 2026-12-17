@@ -216,6 +216,8 @@
   "enum.property.IsPet": "Ist Tiergefährte",
   "enum.property.WieldsRangedWeapon": "Führt Fernkampfwaffe",
   "enum.property.IsDowned": "Gefallen",
+  "enum.property.ImmuneToCondition": "Immun gegen Zustand",
+  "enum.property.IsFlying": "Fliegt",
   "enum.property.IsFlanked": "Wird flankiert",
   "enum.property.AbilityDamage": "Attributsschaden",
   "enum.property.NegativeLevels": "Negative Stufen",

@@ -170,29 +170,53 @@ namespace WrathTactics.Engine {
         }
 
         public static bool HasConditionByName(UnitEntityData unit, string conditionName) {
+            return TryParseConditionName(conditionName, out var cond) && unit.State.HasCondition(cond);
+        }
+
+        // UnitState.HasConditionImmunity (IL: m_ConditionsImmunity[c] > 0) — the check the
+        // engine itself runs before knocking a unit prone (UnitHelper.CanBeKnockedOff).
+        // Note HasCondition already returns false for an immune unit even while the
+        // condition-granting buff sits on it, so "HasCondition != Prone" alone can never
+        // tell an immune enemy from one that merely saved.
+        internal static bool IsImmuneToConditionByName(UnitEntityData unit, string conditionName) {
+            return unit != null && TryParseConditionName(conditionName, out var cond)
+                && unit.State.HasConditionImmunity(cond);
+        }
+
+        // Engine flag set by AddMechanicsFeature Flying (Airborne subtype and the like).
+        // Flyers are immune to Ground-descriptor spells via BuffDescriptorImmunity, which
+        // is NOT a condition immunity — hence its own property.
+        internal static bool IsFlying(UnitEntityData unit) {
+            var flag = unit?.Descriptor?.State?.Features?.Flying;
+            return flag != null && flag;
+        }
+
+        // Persisted HasCondition key (case-insensitive) → engine UnitCondition. Shared by
+        // HasCondition and ImmuneToCondition; keys are EnumLabels.KeysForCondition.
+        internal static bool TryParseConditionName(string conditionName, out UnitCondition condition) {
             switch (conditionName?.ToLowerInvariant()) {
-                case "paralyzed":  return unit.State.HasCondition(UnitCondition.Paralyzed);
-                case "stunned":    return unit.State.HasCondition(UnitCondition.Stunned);
-                case "frightened": return unit.State.HasCondition(UnitCondition.Frightened);
-                case "nauseated":  return unit.State.HasCondition(UnitCondition.Nauseated);
-                case "confused":   return unit.State.HasCondition(UnitCondition.Confusion);
-                case "blinded":    return unit.State.HasCondition(UnitCondition.Blindness);
-                case "prone":      return unit.State.HasCondition(UnitCondition.Prone);
-                case "entangled":  return unit.State.HasCondition(UnitCondition.Entangled);
-                case "exhausted":  return unit.State.HasCondition(UnitCondition.Exhausted);
-                case "fatigued":   return unit.State.HasCondition(UnitCondition.Fatigued);
-                case "shaken":     return unit.State.HasCondition(UnitCondition.Shaken);
-                case "sickened":   return unit.State.HasCondition(UnitCondition.Sickened);
-                case "sleeping":   return unit.State.HasCondition(UnitCondition.Sleeping);
-                case "petrified":  return unit.State.HasCondition(UnitCondition.Petrified);
-                case "slowed":     return unit.State.HasCondition(UnitCondition.Slowed);
-                case "staggered":  return unit.State.HasCondition(UnitCondition.Staggered);
-                case "dazed":      return unit.State.HasCondition(UnitCondition.Dazed);
-                case "dazzled":    return unit.State.HasCondition(UnitCondition.Dazzled);
-                case "helpless":   return unit.State.HasCondition(UnitCondition.Helpless);
-                case "cowering":   return unit.State.HasCondition(UnitCondition.Cowering);
-                case "deathdoor":  return unit.State.HasCondition(UnitCondition.DeathDoor);
-                default:           return false;
+                case "paralyzed":  condition = UnitCondition.Paralyzed;  return true;
+                case "stunned":    condition = UnitCondition.Stunned;    return true;
+                case "frightened": condition = UnitCondition.Frightened; return true;
+                case "nauseated":  condition = UnitCondition.Nauseated;  return true;
+                case "confused":   condition = UnitCondition.Confusion;  return true;
+                case "blinded":    condition = UnitCondition.Blindness;  return true;
+                case "prone":      condition = UnitCondition.Prone;      return true;
+                case "entangled":  condition = UnitCondition.Entangled;  return true;
+                case "exhausted":  condition = UnitCondition.Exhausted;  return true;
+                case "fatigued":   condition = UnitCondition.Fatigued;   return true;
+                case "shaken":     condition = UnitCondition.Shaken;     return true;
+                case "sickened":   condition = UnitCondition.Sickened;   return true;
+                case "sleeping":   condition = UnitCondition.Sleeping;   return true;
+                case "petrified":  condition = UnitCondition.Petrified;  return true;
+                case "slowed":     condition = UnitCondition.Slowed;     return true;
+                case "staggered":  condition = UnitCondition.Staggered;  return true;
+                case "dazed":      condition = UnitCondition.Dazed;      return true;
+                case "dazzled":    condition = UnitCondition.Dazzled;    return true;
+                case "helpless":   condition = UnitCondition.Helpless;   return true;
+                case "cowering":   condition = UnitCondition.Cowering;   return true;
+                case "deathdoor":  condition = UnitCondition.DeathDoor;  return true;
+                default:           condition = default;                  return false;
             }
         }
 

@@ -216,6 +216,8 @@
   "enum.property.IsPet": "是宠物",
   "enum.property.WieldsRangedWeapon": "持远程武器",
   "enum.property.IsDowned": "倒下",
+  "enum.property.ImmuneToCondition": "免疫状态",
+  "enum.property.IsFlying": "飞行中",
   "enum.property.IsFlanked": "被夹击",
   "enum.property.AbilityDamage": "属性伤害",
   "enum.property.NegativeLevels": "负向等级",

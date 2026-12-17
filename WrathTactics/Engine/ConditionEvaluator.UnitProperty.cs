@@ -227,6 +227,17 @@ namespace WrathTactics.Engine {
                     return condition.Operator == ConditionOperator.NotEqual ? !resists : resists;
                 }
 
+                case ConditionProperty.ImmuneToCondition: {
+                    // Keep in sync with MatchesPropertyThreshold.ImmuneToCondition.
+                    bool immune = IsImmuneToConditionByName(unit, condition.Value);
+                    return condition.Operator == ConditionOperator.NotEqual ? !immune : immune;
+                }
+
+                case ConditionProperty.IsFlying: {
+                    // Keep in sync with MatchesPropertyThreshold.IsFlying.
+                    return EqualsBool(IsFlying(unit), condition);
+                }
+
                 case ConditionProperty.SpellSlotsAtLevel:
                     int level = (int)threshold;
                     return TraceSlotCount("SpellSlotsAtLevel", unit, level,
@@ -451,6 +462,18 @@ namespace WrathTactics.Engine {
                 case ConditionProperty.HasEnergyResistance: {
                     bool resists = HasEnergyResistance(unit, condition.Value);
                     return condition.Operator == ConditionOperator.NotEqual ? !resists : resists;
+                }
+
+                case ConditionProperty.ImmuneToCondition: {
+                    bool immune = IsImmuneToConditionByName(unit, condition.Value);
+                    return condition.Operator == ConditionOperator.NotEqual ? !immune : immune;
+                }
+
+                case ConditionProperty.IsFlying: {
+                    bool flying = IsFlying(unit);
+                    bool wantFlying = ParseBoolValue(condition.Value);
+                    bool match = flying == wantFlying;
+                    return condition.Operator == ConditionOperator.NotEqual ? !match : match;
                 }
 
                 case ConditionProperty.Resource:

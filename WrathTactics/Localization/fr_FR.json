@@ -216,6 +216,8 @@
   "enum.property.IsPet": "Est un familier",
   "enum.property.WieldsRangedWeapon": "Manie une arme à distance",
   "enum.property.IsDowned": "Tombé",
+  "enum.property.ImmuneToCondition": "Immunisé à l'état",
+  "enum.property.IsFlying": "Vole",
   "enum.property.IsFlanked": "Est flanqué",
   "enum.property.AbilityDamage": "Dégâts de caractéristique",
   "enum.property.NegativeLevels": "Niveaux négatifs",
