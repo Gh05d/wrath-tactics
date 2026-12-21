@@ -203,7 +203,7 @@ A new positional `ConditionProperty` (e.g. `IsFlanked`, `AdjacentEnemyCount`) ne
 `ABMinusAC` evaluates `ab − enemy.AC` where `ab` comes from `RuleCalculateAttackBonus(ally, enemy, weapon, 0)` (with target: shoot-into-melee, flanking, concealment). Enemy-scope only.
 
 `condition.Value2` is an optional ally `UniqueId` pin:
-- **Empty**: party-best AB across living members (`!IsFinallyDead`, `IsInGame`, has weapon / `EmptyHandWeapon`). Best AB is picked per enemy; `ComputeAB` results are cached per (attacker, enemy) in `CurrentABCache`, reset per Evaluate.
+- **Empty**: party-best AB across living members (`!IsFinallyDead`, `IsInGame`, has weapon / `EmptyHandWeapon`). Best AB is picked per enemy; `ComputeAB` results are cached per (attacker, enemy) in `CurrentABCache`, reset per tick and after every executed action.
 - **Set**: `AllyProvider.Resolve` and use only that ally's AB (same cache).
 
 Per-ally helper `ComputeAB(ally, enemy)` returns `AbMargin.NoAb` (`int.MinValue`) on ineligible.

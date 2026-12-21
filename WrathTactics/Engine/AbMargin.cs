@@ -28,7 +28,7 @@ namespace WrathTactics.Engine {
 
         /// <summary>
         /// Returns the cached AB for (attacker, enemy) or computes and stores it. The cache is
-        /// owned by the caller and must be cleared at the end of each rule evaluation.
+        /// owned by the caller, who clears it whenever attack bonuses may have changed.
         /// </summary>
         internal static int GetOrCompute<T>(Dictionary<(T, T), int> cache, T attacker, T enemy, Func<T, T, int> compute) {
             var key = (attacker, enemy);
