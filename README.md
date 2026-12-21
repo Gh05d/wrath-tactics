@@ -170,7 +170,7 @@ Takes your **penetration** for the spell this rule will cast — caster level pl
 Penetration − SR = margin
 ```
 
-The game succeeds against spell resistance when `d20 + penetration > SR`, so a margin of **−9** is a 60 % chance, **−16** only 25 %, and **0** or more is certain. Use it to keep a precious slot away from targets that would shrug the spell off, e.g. *cast Hold Monster if Enemy Penetration − SR ≥ −9*. Spells that never check spell resistance and targets without any spell resistance report **+99**, so the row never blocks them. A target that is immune to the spell reports **−99** and fails the row. Some niche penetration sources (class-bound spell lists, a few monster abilities) are not counted.
+The game succeeds against spell resistance when `d20 + penetration >= SR`, so a margin of **−9** is a 60 % chance, **−16** only 25 %, and **−1** or more is certain. Use it to keep a precious slot away from targets that would shrug the spell off, e.g. *cast Hold Monster if Enemy Penetration − SR ≥ −9*. Spells that never check spell resistance and targets without any spell resistance report **+99**, so the row never blocks them. A target that is immune to the spell reports **−99** and fails the row. Some niche penetration sources (class-bound spell lists, a few monster abilities) are not counted.
 
 ### Hit Margin (AB − AC)
 
