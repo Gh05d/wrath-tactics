@@ -218,7 +218,7 @@ UI: `ConditionRowWidget` renders an `ABAllyPin` ally-picker (`allowAny=true`) wh
 
 ### `spellresistmargin`
 
-`SpellResistMargin` (UI label "Penetration − SR", `ConditionProperty` index 35) is the SR sibling of `spelldcminussave`, evaluated in `ConditionEvaluator.PickMetrics.cs:ComputeSpellResistMargin`. Enemy-scope only (single enemy pickers and `EnemyCount`), numeric operator via `CompareFloat`.
+`SpellResistMargin` (UI label "Penetration − SR", `ConditionProperty` index 41) is the SR sibling of `spelldcminussave`, evaluated in `ConditionEvaluator.PickMetrics.cs:ComputeSpellResistMargin`. Enemy-scope only (single enemy pickers and `EnemyCount`), numeric operator via `CompareFloat`.
 
 IL evidence (`monodis` on `Assembly-CSharp.dll`):
 
@@ -227,7 +227,7 @@ IL evidence (`monodis` on `Assembly-CSharp.dll`):
 - `UnitPartSpellResistance.GetValue(MechanicsContext)` = `Max(0, max applicable SR − AllSRPenalty − (Metamagic.Piercing ? 5 : 0) + Σ Bonuses.Values)`. The public overloads `GetValue(BlueprintAbility, UnitEntityData)` / `IsImmune(BlueprintAbility, UnitEntityData)` only cover the first term / the immunity list, so the rest is added in `EffectiveSpellResistance`.
 - `ModifiableBonus.Add(descriptor, value)` collapses same-descriptor sources to the highest unless `ModifierDescriptorHelper.IsStackable` (None, Racial, Dodge, UntypedStackable, Feat, ...). `SumPenetration` uses `ModifiableBonus` itself, a plain bookkeeping class, so stacking is identical.
 
-Chosen semantics (author decisions): no SR check or no SR on the target → **+99** (a `>= X` row passes); target immune → **−99** (fails); penetration bonuses are read off the caster's facts (option "evaluate the bonus components ourselves"), never by triggering the rule. Known gaps: the three niche handlers above, non-Simple `ContextValue`s, Primal Magic Essence, `UnitPartSpellResistanceCheckReplace`.
+Chosen semantics (author decisions): no SR check or no SR on the target → **+99** (a `>= X` row passes); target immune → **−99** (fails); penetration bonuses are read off the caster's facts (option "evaluate the bonus components ourselves"), never by triggering the rule. Known gaps: the three niche handlers above, Primal Magic Essence, `UnitPartSpellResistanceCheckReplace`.
 
 ### `spelldcminussave`
 
