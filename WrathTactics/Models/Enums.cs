@@ -44,7 +44,7 @@ namespace WrathTactics.Models {
         SpellDCMinusSave,
         HasClass,
         WithinRange,
-        ABMinusAC,           // partyBestAB - enemy.AC — Enemy-scope only
+        ABMinusAC,           // bestAB(vs that enemy) - enemy.AC — Enemy-scope only
         IsTargetingSelf,     // Enemy-scope: this enemy targets the rule owner
         IsTargetingAlly,     // Enemy-scope: this enemy targets a non-owner ally
         IsTargetedByAlly,    // Enemy-scope: a non-owner ally targets this enemy
@@ -65,7 +65,8 @@ namespace WrathTactics.Models {
         IsBeingCastOnByAlly,      // Ally/Enemy-scope, =/!= : a non-owner ally is currently casting (Standard slot or queue) a UnitUseAbility at this unit; Value = ability GUID filter (empty = any; variant parent/ConvertedFrom also matches), Value2 = optional ally pin; melee attacks never count
         IsDowned,                 // Yes/No — felled in combat but not finally dead (LifeState==Dead && !IsFinallyDead; red portrait, auto-revives after combat); Unconscious/Death's Door not counted. IsDead stays IsFinallyDead.
         ImmuneToCondition,        // Value = HasCondition key (Prone/Stunned/…) — UnitState.HasConditionImmunity, the engine's own knockdown gate (UnitHelper.CanBeKnockedOff); =/!=
-        IsFlying                  // Yes/No — UnitState.Features.Flying (Airborne subtype, wings, Ghost Wind); flyers are immune to Ground-descriptor spells (Grease, Web, Spike Growth) without a Prone immunity
+        IsFlying,                 // Yes/No — UnitState.Features.Flying (Airborne subtype, wings, Ghost Wind); flyers are immune to Ground-descriptor spells (Grease, Web, Spike Growth) without a Prone immunity
+        SpellResistMargin         // numeric — caster level + penetration bonuses − target spell resistance for the rule's own [Then] spell; Enemy-scope; +99 = no SR check / no SR, −99 = immune
     }
 
     public enum ConditionOperator {

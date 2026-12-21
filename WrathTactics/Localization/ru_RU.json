@@ -61,6 +61,7 @@
   "ally.picker.any": "(Любой союзник)",
 
   "cooldown.label": "Перезарядка (раунды):",
+  "cooldown.once_per_combat": "Один раз за бой",
 
   "default.new_rule_name": "Новое правило",
   "clone.suffix": " (копия)",
@@ -163,6 +164,7 @@
   "condition.resourceAmount": "Кол-во",
   "bool.yes": "Да",
   "bool.no": "Нет",
+  "condition.resistAmount": "Мин. сопр.",
 
   "enum.subject.Self": "Себя",
   "enum.subject.Ally": "Союзник",
@@ -205,6 +207,7 @@
   "enum.property.IsInCombat": "В бою",
   "enum.property.HitDice": "Кости здоровья",
   "enum.property.SpellDCMinusSave": "СЛ − Спасбросок",
+  "enum.property.SpellResistMargin": "Пробитие − СЗ",
   "enum.property.HasClass": "Есть класс",
   "enum.property.WithinRange": "В радиусе",
   "enum.property.ABMinusAC": "Запас попадания (БА − КБ)",

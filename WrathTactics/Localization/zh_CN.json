@@ -61,6 +61,7 @@
   "ally.picker.any": "(任意盟友)",
 
   "cooldown.label": "冷却 (回合):",
+  "cooldown.once_per_combat": "每场战斗一次",
 
   "default.new_rule_name": "新规则",
   "clone.suffix": " (副本)",
@@ -163,6 +164,7 @@
   "condition.resourceAmount": "数量",
   "bool.yes": "是",
   "bool.no": "否",
+  "condition.resistAmount": "最低抗性",
 
   "enum.subject.Self": "自身",
   "enum.subject.Ally": "盟友",
@@ -205,6 +207,7 @@
   "enum.property.IsInCombat": "在战斗中",
   "enum.property.HitDice": "生命骰",
   "enum.property.SpellDCMinusSave": "DC − 豁免",
+  "enum.property.SpellResistMargin": "穿透 − 法术抗力",
   "enum.property.HasClass": "拥有职业",
   "enum.property.WithinRange": "在范围内",
   "enum.property.ABMinusAC": "命中余量 (AB − AC)",

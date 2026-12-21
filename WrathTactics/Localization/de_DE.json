@@ -61,6 +61,7 @@
   "ally.picker.any": "(Beliebiger Verbündeter)",
 
   "cooldown.label": "Abklingzeit (Runden):",
+  "cooldown.once_per_combat": "Einmal pro Kampf",
 
   "default.new_rule_name": "Neue Regel",
   "clone.suffix": " (Kopie)",
@@ -163,6 +164,7 @@
   "condition.resourceAmount": "Menge",
   "bool.yes": "Ja",
   "bool.no": "Nein",
+  "condition.resistAmount": "Min. Resistenz",
 
   "enum.subject.Self": "Selbst",
   "enum.subject.Ally": "Verbündeter",
@@ -205,6 +207,7 @@
   "enum.property.IsInCombat": "Im Kampf",
   "enum.property.HitDice": "Trefferwürfel",
   "enum.property.SpellDCMinusSave": "SG − Rettung",
+  "enum.property.SpellResistMargin": "Durchdringung − ZR",
   "enum.property.HasClass": "Hat Klasse",
   "enum.property.WithinRange": "In Reichweite",
   "enum.property.ABMinusAC": "Trefferspanne (AB − RK)",

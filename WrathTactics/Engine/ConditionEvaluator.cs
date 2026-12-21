@@ -32,10 +32,13 @@ namespace WrathTactics.Engine {
         // reads null and falls through to float.NaN → condition returns false.
         static ActionDef CurrentAction;
         static UnitEntityData CurrentOwner;
-        // Cached party-best-AB for the duration of a single Evaluate call. NaN means
-        // "not yet computed"; once computed, the same value is reused across all
-        // enemies in EvaluateEnemyBucket (AB is enemy-independent). Cleared in finally.
-        static float CurrentPartyBestAB = float.NaN;
+        // Per-(attacker, enemy) attack-bonus cache for one evaluation pass over the party. AB is
+        // computed with RuleCalculateAttackBonus against the enemy (shoot-into-melee,
+        // flanking, concealment), so it is enemy-dependent. TacticsEvaluator clears it at the
+        // start and end of the pass and after every executed action (a toggle changes the AB).
+        // Per rule was too short: ~0.13 ms per pair, 18 rules vs 8 enemies froze 120 ms per tick.
+        static readonly Dictionary<(UnitEntityData, UnitEntityData), int> CurrentABCache =
+            new Dictionary<(UnitEntityData, UnitEntityData), int>();
         // Cached party-max-effective-level (CharacterLevel + MythicLevel) for the
         // duration of a single Evaluate call. -1 means "not yet computed"; once
         // computed, reused across all enemies in EvaluateEnemyBucket. Cleared in
@@ -64,10 +67,11 @@ namespace WrathTactics.Engine {
             } finally {
                 CurrentAction = null;
                 CurrentOwner = null;
-                CurrentPartyBestAB = float.NaN;
                 CurrentPartyMaxLevel = -1;
             }
         }
+
+        internal static void ClearAttackBonusCache() => CurrentABCache.Clear();
 
         static bool EvaluateGroup(ConditionGroup group, UnitEntityData owner) {
             // Latch hygiene: a FAILED earlier OR-group may have latched

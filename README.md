@@ -162,6 +162,16 @@ A **positive** margin means the enemy is *likely to fail* the save; negative mea
 
 The margin also counts situational save bonuses the target carries against this spell: bonuses against the spell's descriptor (for example mind-affecting or fear), against its school, and against arcane or divine spells, plus any extra save DC your caster gets for that save type. Bonuses of the same non-stacking type count once, and only the part above what the save already includes. Bonuses tied to specific spells or ability types, and Mythic halving, are not counted.
 
+### Penetration − SR
+
+Takes your **penetration** for the spell this rule will cast — caster level plus Spell Penetration, Greater Spell Penetration and the mythic penetration bonus — and subtracts the target's **spell resistance**:
+
+```
+Penetration − SR = margin
+```
+
+The game succeeds against spell resistance when `d20 + penetration > SR`, so a margin of **−9** is a 60 % chance, **−16** only 25 %, and **0** or more is certain. Use it to keep a precious slot away from targets that would shrug the spell off, e.g. *cast Hold Monster if Enemy Penetration − SR ≥ −9*. Spells that never check spell resistance and targets without any spell resistance report **+99**, so the row never blocks them. A target that is immune to the spell reports **−99** and fails the row. Some niche penetration sources (class-bound spell lists, a few monster abilities) are not counted.
+
 ### Hit Margin (AB − AC)
 
 Your **ally's attack bonus** minus the **enemy's AC**:
@@ -170,7 +180,7 @@ Your **ally's attack bonus** minus the **enemy's AC**:
 AB − AC = margin
 ```
 
-A **positive** margin means you hit easily — it's how many points of slack you have before penalties start costing you hits. A **negative** margin is how far short you are. Both numbers are the *current* values with every active buff, stance and debuff folded in, so you never have to track exact numbers yourself. The `(Ally)` field picks whose attack bonus to use: leave it empty for the party's best, or pin a specific companion. Great for stance decisions, e.g. *toggle Power Attack on only while Hit Margin ≥ -1*.
+A **positive** margin means you hit easily — it's how many points of slack you have before penalties start costing you hits. A **negative** margin is how far short you are. Both numbers are the *current* values with every active buff, stance and debuff folded in, so you never have to track exact numbers yourself. The attack bonus is the one against that specific enemy, so target-side modifiers such as shooting into melee, flanking and concealment count too. With the `(Ally)` field empty, the best ally is picked separately for each enemy. The `(Ally)` field picks whose attack bonus to use: leave it empty for the party's best, or pin a specific companion. Great for stance decisions, e.g. *toggle Power Attack on only while Hit Margin ≥ -1*.
 
 ### Range brackets
 
@@ -190,6 +200,7 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 - **DoNothing** is the one hard stop: everything below it is ignored while its conditions hold.
 - In combat the lists are re-evaluated every ~3 s (configurable), out of combat every ~2 s — but out of combat only for rules carrying `Combat → IsInCombat → No`.
 - **Cooldown (rounds)**: after the rule fires, it stays quiet for that many 6-second rounds. `0` = may fire every tick.
+- **Once per combat**: in combat, the rule fires at most once per companion for each fight. The next combat arms it again. Out of combat the box has no effect, and the cooldown keeps applying as set.
 - **Enabled**: unticked rules are skipped entirely.
 
 ### Condition subjects (who is checked)
@@ -220,7 +231,7 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 | **HasCondition** | condition | The unit has that game condition (Paralyzed, Stunned, Frightened, Nauseated, Confused, Blinded, Prone, Entangled, Exhausted, Fatigued, Shaken, Sickened, Sleeping, Petrified, Slowed, Staggered, Dazed, Dazzled, Helpless, Cowering, Death's Door). |
 | **Affected by** | Poison / Disease / Bleed | Any active effect of that kind, no matter which spell or monster caused it. |
 | **Immune to energy** | Fire / Cold / Electricity / Acid / Sonic | The unit is fully immune to that energy type. |
-| **Resists energy** | Fire / Cold / Electricity / Acid / Sonic | The unit currently has energy resistance above 0 against that type (Resist Energy, Protection from Energy, race, gear). A used-up Protection from Energy pool does not count, and immunity is not resistance: use **Immune to energy** for that. `!=` means "no resistance". |
+| **Resists energy** | Fire / Cold / Electricity / Acid / Sonic | The unit currently has energy resistance above 0 against that type (Resist Energy, Protection from Energy, race, gear). A used-up Protection from Energy pool does not count, and immunity is not resistance: use **Immune to energy** for that. `!=` means "no resistance". On every subject except Ally count, Enemy count and a named ally an optional amount field next to the energy type compares the unit's highest resistance against that type with the operator (`>=` 20 on Fire matches a unit with Fire resistance 20 or more). Resistances from different sources do not add up; the highest one counts. Leave the amount empty for the plain "has resistance" check. On Ally count and Enemy count the number is the count threshold. |
 | **Immune to condition** | condition | The game will never give the unit that condition (same list as **HasCondition**), e.g. oozes cannot be knocked prone. `!=` means "can get it". An immune unit never counts as having the condition, so `HasCondition != Prone` alone keeps matching it — add `Immune to condition != Prone` to stop recasting Grease on it. |
 | **CreatureType** | type | Aberration, Animal, Construct, Dragon, Fey, Humanoid, Magical Beast, Monstrous Humanoid, Ooze, Outsider, Plant, Swarm, Undead, Vermin, Incorporeal. Uses the same type facts the game's own spells use; "Humanoid" means "none of the other types". |
 | **Alignment** | Good / Evil / Lawful / Chaotic / Neutral | Alignment axis. "Neutral" = neither Good nor Evil (LN, N, CN). |
@@ -241,7 +252,8 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 | **Resource** | resource GUID (+ optional amount) | The unit has at least one use left of that class resource (Ki, Lay on Hands, Arcane Reservoir, …). Fill in the *Amount* field to compare the remaining uses with the operator instead, e.g. `>= 2`. An empty or unusable amount keeps "at least one use left". A GUID the game does not know never matches. Self only. |
 | **WithinRange** | bracket | Distance between Self and the checked unit — see [Range brackets](#range-brackets). Self → WithinRange is meaningless (always 0 m). |
 | **DC − Save** | number | Save DC of the spell this rule will cast minus the target's matching save, including its situational save bonuses against that spell (descriptor, school, arcane/divine) — see [DC − Save](#dc--save). Enemy subjects only. |
-| **Hit margin (AB − AC)** | number | An ally's attack bonus minus the enemy's AC — see [Hit Margin](#hit-margin-ab--ac). Enemy subjects only. |
+| **Penetration − SR** | number | Caster level plus penetration bonuses of the spell this rule will cast minus the target's spell resistance — see [Penetration − SR](#penetration--sr). No resistance → +99, immune → −99. Enemy subjects only. |
+| **Hit margin (AB − AC)** | number | An ally's attack bonus against that enemy minus the enemy's AC — see [Hit Margin](#hit-margin-ab--ac). Enemy subjects only. |
 | **HD − PartyMax** | number | Enemy hit dice minus the party's highest character + mythic level. Positive = the enemy outlevels you. Enemy subjects only. |
 | **Targeting me** | Yes/No | This enemy's current attack or spell is aimed at Self. Enemy subjects only. |
 | **Targeting ally** | Yes/No | This enemy is aiming at a party member (optionally one pinned companion). Enemy subjects only. |

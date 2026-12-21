@@ -13,6 +13,7 @@ Every term in the rule editor, in UI order. All checks are [b]snapshots[/b]: a c
 [*][b]DoNothing[/b] is the one hard stop: everything below it is ignored while its conditions hold.
 [*]In combat the lists are re-evaluated every ~3 s (configurable), out of combat every ~2 s — but out of combat only for rules carrying Combat → IsInCombat → No.
 [*][b]Cooldown (rounds)[/b]: after the rule fires, it stays quiet for that many 6-second rounds. 0 = may fire every tick.
+[*][b]Once per combat[/b]: in combat, the rule fires at most once per companion for each fight. The next combat arms it again. Out of combat the box has no effect, and the cooldown keeps applying as set.
 [*][b]Enabled[/b]: unticked rules are skipped entirely.
 [/list]
 
@@ -43,7 +44,7 @@ Every term in the rule editor, in UI order. All checks are [b]snapshots[/b]: a c
 [*][b]HasCondition[/b] (condition): The unit has that game condition (Paralyzed, Stunned, Frightened, Nauseated, Confused, Blinded, Prone, Entangled, Exhausted, Fatigued, Shaken, Sickened, Sleeping, Petrified, Slowed, Staggered, Dazed, Dazzled, Helpless, Cowering, Death's Door).
 [*][b]Affected by[/b] (Poison / Disease / Bleed): Any active effect of that kind, no matter which spell or monster caused it.
 [*][b]Immune to energy[/b] (Fire / Cold / Electricity / Acid / Sonic): The unit is fully immune to that energy type.
-[*][b]Resists energy[/b] (Fire / Cold / Electricity / Acid / Sonic): The unit currently has energy resistance above 0 against that type (Resist Energy, Protection from Energy, race, gear). A used-up Protection from Energy pool does not count, and immunity is not resistance: use [b]Immune to energy[/b] for that. != means "no resistance".
+[*][b]Resists energy[/b] (Fire / Cold / Electricity / Acid / Sonic): The unit currently has energy resistance above 0 against that type (Resist Energy, Protection from Energy, race, gear). A used-up Protection from Energy pool does not count, and immunity is not resistance: use [b]Immune to energy[/b] for that. != means "no resistance". On every subject except Ally count, Enemy count and a named ally an optional amount field next to the energy type compares the unit's highest resistance against that type with the operator (>= 20 on Fire matches a unit with Fire resistance 20 or more). Resistances from different sources do not add up; the highest one counts. Leave the amount empty for the plain "has resistance" check. On Ally count and Enemy count the number is the count threshold.
 [*][b]Immune to condition[/b] (condition): The game will never give the unit that condition (same list as [b]HasCondition[/b]), e.g. oozes cannot be knocked prone. != means "can get it". An immune unit never counts as having the condition, so HasCondition != Prone alone keeps matching it — add Immune to condition != Prone to stop recasting Grease on it.
 [*][b]CreatureType[/b] (type): Aberration, Animal, Construct, Dragon, Fey, Humanoid, Magical Beast, Monstrous Humanoid, Ooze, Outsider, Plant, Swarm, Undead, Vermin, Incorporeal. Uses the same type facts the game's own spells use; "Humanoid" means "none of the other types".
 [*][b]Alignment[/b] (Good / Evil / Lawful / Chaotic / Neutral): Alignment axis. "Neutral" = neither Good nor Evil (LN, N, CN).
@@ -64,7 +65,8 @@ Every term in the rule editor, in UI order. All checks are [b]snapshots[/b]: a c
 [*][b]Resource[/b] (resource GUID (+ optional amount)): The unit has at least one use left of that class resource (Ki, Lay on Hands, Arcane Reservoir, …). Fill in the [i]Amount[/i] field to compare the remaining uses with the operator instead, e.g. >= 2. An empty or unusable amount keeps "at least one use left". A GUID the game does not know never matches. Self only.
 [*][b]WithinRange[/b] (bracket): Distance between Self and the checked unit — see Range brackets. Self → WithinRange is meaningless (always 0 m).
 [*][b]DC − Save[/b] (number): Save DC of the spell this rule will cast minus the target's matching save, including its situational save bonuses against that spell (descriptor, school, arcane/divine) — see DC − Save. Enemy subjects only.
-[*][b]Hit margin (AB − AC)[/b] (number): An ally's attack bonus minus the enemy's AC — see Hit Margin. Enemy subjects only.
+[*][b]Penetration − SR[/b] (number): Caster level plus penetration bonuses of the spell this rule will cast minus the target's spell resistance — see Penetration − SR. No resistance → +99, immune → −99. Enemy subjects only.
+[*][b]Hit margin (AB − AC)[/b] (number): An ally's attack bonus against that enemy minus the enemy's AC — see Hit Margin. Enemy subjects only.
 [*][b]HD − PartyMax[/b] (number): Enemy hit dice minus the party's highest character + mythic level. Positive = the enemy outlevels you. Enemy subjects only.
 [*][b]Targeting me[/b] (Yes/No): This enemy's current attack or spell is aimed at Self. Enemy subjects only.
 [*][b]Targeting ally[/b] (Yes/No): This enemy is aiming at a party member (optionally one pinned companion). Enemy subjects only.

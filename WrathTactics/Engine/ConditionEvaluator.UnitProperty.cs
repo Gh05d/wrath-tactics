@@ -44,6 +44,16 @@ namespace WrathTactics.Engine {
                     return CompareFloat(margin, condition.Operator, threshold);
                 }
 
+                case ConditionProperty.SpellResistMargin: {
+                    if (!IsEnemyScope(condition.Subject)) {
+                        Log.Engine.Trace($"SpellResistMargin: subject {condition.Subject} is not Enemy-scope, returning false");
+                        return false;
+                    }
+                    float margin = ComputeSpellResistMargin(unit);
+                    if (float.IsNaN(margin)) return false;
+                    return CompareFloat(margin, condition.Operator, threshold);
+                }
+
                 case ConditionProperty.ABMinusAC: {
                     if (!IsEnemyScope(condition.Subject)) {
                         Log.Engine.Trace($"ABMinusAC: subject {condition.Subject} is not Enemy-scope, returning false");
@@ -223,8 +233,12 @@ namespace WrathTactics.Engine {
                 }
 
                 case ConditionProperty.HasEnergyResistance: {
-                    bool resists = HasEnergyResistance(unit, condition.Value);
-                    return condition.Operator == ConditionOperator.NotEqual ? !resists : resists;
+                    int resist = GetEnergyResistance(unit, condition.Value);
+                    // AllyByName keeps the pinned ally's UniqueId in Value2 (hex, so it can parse as a number).
+                    bool resMatch = MatchesEnergyResistance(resist, condition,
+                        useAmount: condition.Subject != ConditionSubject.AllyByName);
+                    Log.Engine.Trace($"HasEnergyResistance {condition.Value} on {unit.CharacterName}: resist={resist}, value2='{condition.Value2}', op={condition.Operator} -> {resMatch}");
+                    return resMatch;
                 }
 
                 case ConditionProperty.ImmuneToCondition: {
@@ -382,6 +396,15 @@ namespace WrathTactics.Engine {
                     return CompareFloat(margin, condition.Operator, threshold);
                 }
 
+                case ConditionProperty.SpellResistMargin: {
+                    if (!float.TryParse(condition.Value, System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out threshold))
+                        return false;
+                    float margin = ComputeSpellResistMargin(unit);
+                    if (float.IsNaN(margin)) return false;
+                    return CompareFloat(margin, condition.Operator, threshold);
+                }
+
                 case ConditionProperty.EnemyHDMinusPartyLevel: {
                     if (!float.TryParse(condition.Value, System.Globalization.NumberStyles.Any,
                         System.Globalization.CultureInfo.InvariantCulture, out threshold))
@@ -459,10 +482,9 @@ namespace WrathTactics.Engine {
                     return condition.Operator == ConditionOperator.NotEqual ? !immune : immune;
                 }
 
-                case ConditionProperty.HasEnergyResistance: {
-                    bool resists = HasEnergyResistance(unit, condition.Value);
-                    return condition.Operator == ConditionOperator.NotEqual ? !resists : resists;
-                }
+                case ConditionProperty.HasEnergyResistance:
+                    // Count-subject path: Value2 is the COUNT threshold, never an amount.
+                    return MatchesEnergyResistance(GetEnergyResistance(unit, condition.Value), condition, useAmount: false);
 
                 case ConditionProperty.ImmuneToCondition: {
                     bool immune = IsImmuneToConditionByName(unit, condition.Value);

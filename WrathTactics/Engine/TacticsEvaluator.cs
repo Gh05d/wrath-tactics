@@ -124,10 +124,15 @@ namespace WrathTactics.Engine {
 
             if (BubbleBuffsCompat.IsExecuting()) return;
 
-            foreach (var unit in Game.Instance.Player.PartyAndPets) {
-                if (!unit.IsInGame || unit.HPLeft <= 0) continue;
-                if (!config.IsEnabled(unit.UniqueId)) continue;
-                EvaluateUnit(unit, config, gameTimeSec, inCombat);
+            ConditionEvaluator.ClearAttackBonusCache();
+            try {
+                foreach (var unit in Game.Instance.Player.PartyAndPets) {
+                    if (!unit.IsInGame || unit.HPLeft <= 0) continue;
+                    if (!config.IsEnabled(unit.UniqueId)) continue;
+                    EvaluateUnit(unit, config, gameTimeSec, inCombat);
+                }
+            } finally {
+                ConditionEvaluator.ClearAttackBonusCache();
             }
         }
 
@@ -237,6 +242,12 @@ namespace WrathTactics.Engine {
                         Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\": on cooldown ({gameTimeSec - lastFired:F1}s / {cooldownSec:F0}s)");
                         continue;
                     }
+                }
+
+                if (cooldowns.TryGetValue(cooldownKey, out float lastFiredInCombat)
+                    && CooldownPolicy.BlockedByOncePerCombat(rule.OncePerCombat, inCombat, true, lastFiredInCombat, combatStartTime)) {
+                    Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\": already fired this combat (once per combat)");
+                    continue;
                 }
 
                 ConditionEvaluator.ClearMatchedEntities();
@@ -360,6 +371,7 @@ namespace WrathTactics.Engine {
 
                 if (CommandExecutor.Execute(rule.Action, unit, target, out var issuedCmd)) {
                     cooldowns[cooldownKey] = gameTimeSec;
+                    ConditionEvaluator.ClearAttackBonusCache();
                     if (issuedCmd != null) RememberIssued(unit, issuedCmd, cooldownKey, $"Rule {i} \"{rule.Name}\" ({source})");
                     if (slot.HasValue) tick.SlotUsed[(int)slot.Value] = true;
                     if (rule.Action.Type == ActionType.ToggleActivatable

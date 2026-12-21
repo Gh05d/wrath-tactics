@@ -1,9 +1,17 @@
 using System;
+using System.Collections.Generic;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.Designers.Mechanics.Facts;
+using Kingmaker.EntitySystem;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Enums;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Mechanics;
+using Kingmaker.UnitLogic.Parts;
 using WrathTactics.Logging;
 using WrathTactics.Models;
 
@@ -113,65 +121,240 @@ namespace WrathTactics.Engine {
             return margin;
         }
 
-        // Engine-authoritative best attack bonus across all living party members.
-        // RuleCalculateAttackBonusWithoutTarget returns the same AB the game uses at
-        // attack time minus target-side modifiers (flanking, bane, etc.) — it includes
-        // BAB, stat mod (correctly picked by weapon type), weapon enhancement, feats,
-        // and active buffs. NaN on empty / fully-dead party.
-        static float PartyBestAB(UnitEntityData owner) {
-            int best = int.MinValue;
-            foreach (var ally in GetAllPartyMembers(owner)) {
-                int ab = ComputeAB(ally);
-                if (ab > best) best = ab;
-            }
-            return best == int.MinValue ? float.NaN : (float)best;
+        // Sentinels of the SpellResistMargin metric (chosen semantics):
+        //  +99 = the spell cannot be resisted (blueprint has no SR check, or the target has no SR)
+        //        → a ">= X" row PASSES, so SR-free spells and SR-free targets never block the rule.
+        //  −99 = the target is immune to the spell (UnitPartSpellResistance.IsImmune)
+        //        → a ">= X" row FAILS, the slot is not wasted on an immune target.
+        internal const int SpellResistMarginPasses = 99;
+        internal const int SpellResistMarginFails = -99;
+
+        // Pure arithmetic: penetration (caster level + bonuses) − spell resistance.
+        // sr <= 0 means "nothing to penetrate" and yields the passing sentinel.
+        internal static int SpellResistMargin(int cl, int bonus, int sr) {
+            if (sr <= 0) return SpellResistMarginPasses;
+            return cl + bonus - sr;
         }
 
-        // Per-ally AB calculation. Returns int.MinValue for ineligible (dead, no weapon,
-        // not in game) so the caller can detect "no usable AB" without a separate flag.
-        static int ComputeAB(UnitEntityData ally) {
-            if (ally == null || !ally.IsInGame) return int.MinValue;
-            if (ally.Descriptor?.State?.IsFinallyDead ?? false) return int.MinValue;
+        // Sentinel layer. Order mirrors RuleSpellResistanceCheck.get_IsSpellResisted:
+        // TargetIsImmune is tested BEFORE HasResistanceRoll, so immunity beats a missing SR check.
+        internal static int SpellResistMargin(bool abilityChecksSr, bool targetImmune, int cl, int bonus, int sr) {
+            if (targetImmune) return SpellResistMarginFails;
+            if (!abilityChecksSr) return SpellResistMarginPasses;
+            return SpellResistMargin(cl, bonus, sr);
+        }
+
+        // Mirrors UnitPartSpellResistance.GetValue(MechanicsContext) (IL-verified):
+        // Max(0, highest applicable SR − AllSRPenalty − (Piercing metamagic ? 5 : 0) + Σ Bonuses).
+        internal static int EffectiveSpellResistance(int baseSr, int allSrPenalty, bool piercing, int bonusSum) {
+            return Math.Max(0, baseSr - allSrPenalty - (piercing ? 5 : 0) + bonusSum);
+        }
+
+        // SpellPenetrationMythicBonus: mythic level with the "Greater" fact, otherwise half of it (int division).
+        internal static int MythicPenetration(int mythicLevel, bool hasGreater) {
+            return hasGreater ? mythicLevel : mythicLevel / 2;
+        }
+
+        // Runs the sources through the game's own ModifiableBonus so ModifierDescriptor stacking is
+        // identical to RuleSpellResistanceCheck.AddSpellPenetration (same-descriptor sources collapse
+        // to the highest unless the descriptor is stackable, e.g. Feat / UntypedStackable). ModifiableBonus is a plain bookkeeping class: no rule is
+        // triggered, nothing is rolled.
+        internal static int SumPenetration(IEnumerable<KeyValuePair<ModifierDescriptor, int>> sources) {
+            var bonus = new ModifiableBonus();
+            foreach (var source in sources) bonus.Add(source.Key, source.Value);
+            return bonus;
+        }
+
+        // ModifierDescriptor SpellPenetrationMythicBonus passes explicitly (0x19 = UntypedStackable, also the
+        // [opt] default of AddSpellPenetration). UntypedStackable and Feat both stack, so Spell Penetration,
+        // Greater Spell Penetration and the mythic bonus add up.
+        const ModifierDescriptor MythicPenetrationDescriptor = ModifierDescriptor.UntypedStackable;
+
+        // Penetration bonuses of the caster, read WITHOUT triggering RuleSpellResistanceCheck (which
+        // rolls a d20 and raises events). Rulebook handlers add them in OnEventAboutToTrigger, so the
+        // equivalent is to read the same components off the caster's active facts:
+        //  - SpellPenetrationBonus (Spell Penetration / Greater Spell Penetration): Value, Descriptor, optional RequiredFact
+        //  - SpellPenetrationMythicBonus: mythic level (or half of it without the Greater fact)
+        // Not modelled (document gap): BindAbilitiesToClass, AlliedSpellcaster, UnitUseAbility (niche
+        // class/monster mechanics that also call AddSpellPenetration), PrimalMagicEssence and
+        // UnitPartSpellResistanceCheckReplace (stat-based replacement check; no vanilla caster here).
+        static int ComputePenetrationBonus(UnitEntityData caster) {
+            var sources = new List<KeyValuePair<ModifierDescriptor, int>>();
+            // Facts.List already holds buffs (EntityFactsManager.Add stores every fact in m_Facts,
+            // IL-verified); scanning Buffs.RawFacts as well would count a buff's bonus twice.
+            CollectPenetration(caster, caster.Descriptor.Facts.List, sources);
+            return SumPenetration(sources);
+        }
+
+        static void CollectPenetration(UnitEntityData caster, IEnumerable<EntityFact> facts,
+            List<KeyValuePair<ModifierDescriptor, int>> sources) {
+            foreach (var fact in facts) {
+                var bp = fact?.Blueprint;
+                if (bp == null || !fact.IsActive) continue;
+                foreach (var c in bp.GetComponents<SpellPenetrationBonus>()) {
+                    if (c.CheckFact && !caster.Descriptor.HasFact(c.RequiredFact)) continue;
+                    sources.Add(new KeyValuePair<ModifierDescriptor, int>(c.Descriptor, PenetrationValue(c, fact, caster)));
+                }
+                foreach (var c in bp.GetComponents<SpellPenetrationMythicBonus>()) {
+                    int mythic = caster.Progression.MythicLevel;
+                    sources.Add(new KeyValuePair<ModifierDescriptor, int>(MythicPenetrationDescriptor,
+                        MythicPenetration(mythic, caster.HasFact(c.Greater))));
+                }
+            }
+        }
+
+        // SpellPenetrationBonus.Value is a ContextValue. Spell Penetration / Greater Spell Penetration are Simple,
+        // Mythic Spell Penetration is not: its sub-features read Rank (mythic level / 2, no Greater) or
+        // CasterProperty (mythic level, with Greater). Non-Simple values go through the game's own
+        // ContextValue.Calculate, which is what SpellPenetrationBonus.OnEventAboutToTrigger calls with the
+        // fact's context (IL-verified; it only reads ranks / unit properties, nothing is rolled or raised).
+        internal static int ContextPenetration(ContextValueType type, int simpleValue, Func<int> calculate) {
+            return type == ContextValueType.Simple ? simpleValue : calculate();
+        }
+
+        static int PenetrationValue(SpellPenetrationBonus component, EntityFact fact, UnitEntityData caster) {
+            return ContextPenetration(component.Value.ValueType, component.Value.Value, () => {
+                var context = fact.MaybeContext;
+                return context != null ? component.Value.Calculate(context) : component.Value.Calculate(caster);
+            });
+        }
+
+        // Returns penetration − target SR for the rule's own [Then] ability (see the sentinels above).
+        // Mirrors the engine's check order (IL RuleSpellResistanceCheck.OnTrigger / get_IsSpellResisted):
+        //  immune → fail; blueprint SpellResistance false → pass; SR from UnitPartSpellResistance on the
+        //  target; penetration = AbilityData.CalculateParams().CasterLevel + ComputePenetrationBonus.
+        // NaN (row fails closed) for non-Cast actions and unresolvable abilities, like ComputeDCMinusSave.
+        static float ComputeSpellResistMargin(UnitEntityData target) {
+            if (target == null || CurrentOwner == null || CurrentAction == null) return float.NaN;
+            if (CurrentAction.Type != ActionType.CastSpell && CurrentAction.Type != ActionType.CastAbility)
+                return float.NaN;
+
+            var ability = ActionValidator.FindAbility(CurrentOwner, CurrentAction.AbilityId);
+            if (ability == null) {
+                Log.Engine.Trace($"SpellResistMargin: FindAbility returned null (guid={CurrentAction.AbilityId})");
+                return float.NaN;
+            }
+
+            // RuleSpellResistanceCheck checks the deliver blueprint of the executing ability, else the spell itself.
+            var bp = ability.GetDeliverBlueprint(false) ?? ability.Blueprint;
+            var part = target.Get<UnitPartSpellResistance>();
+            bool immune = part != null && IsImmuneToCast(part, ability);
+            bool checksSr = bp.SpellResistance
+                && !(bp.IgnoreSpellResistanceForAlly && !CurrentOwner.Group.IsEnemy(target.Group));
+
+            int cl = 0, bonus = 0, sr = 0;
+            if (!immune && checksSr && part != null) {
+                bool piercing = ability.MetamagicData != null && ability.MetamagicData.Has(Metamagic.Piercing);
+                int bonusSum = 0;
+                foreach (var b in part.Bonuses.Values) bonusSum += b;
+                sr = EffectiveSpellResistance(part.GetValue(bp, CurrentOwner), part.AllSRPenalty, piercing, bonusSum);
+                if (sr > 0) {
+                    cl = ability.CalculateParams().CasterLevel;
+                    bonus = ComputePenetrationBonus(CurrentOwner);
+                }
+            }
+
+            int margin = SpellResistMargin(checksSr, immune, cl, bonus, sr);
+            Log.Engine.Trace($"SpellResistMargin: '{ability.Name}' vs {target.CharacterName}: CL {cl} + bonus {bonus} - SR {sr} = {margin} (srCheck={checksSr}, immune={immune}) caster={CurrentOwner.CharacterName}");
+            return margin;
+        }
+
+        // UnitPartSpellResistance.IsImmune(BlueprintAbility, caster) passes no descriptor, and CanApply then skips
+        // every SpellDescriptor immunity (IL: `if (!contextDescriptors.HasValue) return false`), so undead or
+        // constructs looked open to mind-affecting spells. The cast goes through RuleSpellResistanceCheck ->
+        // IsImmune(MechanicsContext), which hands CanApply the source AbilityData and context.SpellDescriptor.
+        // Mirror that call with the AbilityData and its SpellDescriptor.
+        static bool IsImmuneToCast(UnitPartSpellResistance part, AbilityData ability) {
+            var descriptor = ability.SpellDescriptor;
+            foreach (var immunity in part.m_SpellImmunities)
+                if (part.CanApply(immunity, ability, CurrentOwner, descriptor, null)) return true;
+            return false;
+        }
+
+        // Engine-authoritative best attack bonus against `enemy` across all living party
+        // members. Uses RuleCalculateAttackBonus (with target), the calculation the
+        // game runs before the roll: it adds the target-dependent modifiers
+        // (shoot-into-melee -4, concealment, flanking) on top of the WithoutTarget result.
+        // NoAb on empty / fully-dead party.
+        static int PartyBestAB(UnitEntityData owner, UnitEntityData enemy) {
+            var abs = new List<int>();
+            foreach (var ally in GetAllPartyMembers(owner))
+                abs.Add(CachedAB(ally, enemy));
+            return AbMargin.BestAb(abs);
+        }
+
+        // ComputeAB behind the per-tick (attacker, enemy) cache.
+        static int CachedAB(UnitEntityData ally, UnitEntityData enemy) {
+            return AbMargin.GetOrCompute(CurrentABCache, ally, enemy, ComputeAB);
+        }
+
+        // Per-ally AB against a specific enemy. Returns AbMargin.NoAb for ineligible (dead,
+        // no weapon, not in game) so the caller can detect "no usable AB" without a separate
+        // flag. Weapon: main hand, else off hand, else unarmed. The rule rolls no dice, but
+        // see FocusBonusSnapshot for the one handler that keeps state between attacks.
+        static int ComputeAB(UnitEntityData ally, UnitEntityData enemy) {
+            if (ally == null || enemy == null || !ally.IsInGame) return AbMargin.NoAb;
+            if (ally.Descriptor?.State?.IsFinallyDead ?? false) return AbMargin.NoAb;
 
             var weapon = ally.Body?.PrimaryHand?.MaybeWeapon
                       ?? ally.Body?.SecondaryHand?.MaybeWeapon
                       ?? ally.Body?.EmptyHandWeapon;
-            if (weapon == null) return int.MinValue;
+            if (weapon == null) return AbMargin.NoAb;
 
-            var rule = Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(ally, weapon, 0));
-            return rule.Result;
+            var focus = FocusBonusSnapshot(ally);
+            try {
+                return Rulebook.Trigger(new RuleCalculateAttackBonus(ally, enemy, weapon, 0)).Result;
+            } finally {
+                if (focus != null)
+                    foreach (var saved in focus) saved.Key.m_CurrentEnhancementBonus = saved.Value;
+            }
         }
 
-        // Computes ab - enemy.AC for the ABMinusAC condition property. `allyPinUniqueId`
-        // is optional: empty / null ⇒ use the party-best AB (cached across the rule's
-        // enemy scan); set ⇒ AllyProvider.Resolve and use that specific ally's AB.
-        // Pinned-AB is NOT cached because each pin is a different ally and the helper is
-        // called once per enemy — caching would need a (pin, AB) dict that pays for
-        // itself only on multi-enemy bucket scans. Skipping it is fine for rules with
-        // single-target picks (the common case for "Wenduag low-AB → Sosiel buffs her").
+        // Furyborn / Hope Crusher grow a bonus while their wielder keeps hitting one target, and
+        // reset it as soon as RuleCalculateAttackBonus runs against any OTHER unit (IL:
+        // IncreaseWeaponEnhancementBonusOnTargetFocus.OnEventAboutToTrigger). Asking for the AB
+        // against every enemy would wipe the bonus each tick, so it is saved and put back.
+        // Null when no held weapon has such an enchantment.
+        static List<KeyValuePair<IncreaseWeaponEnhancementBonusOnTargetFocus, int>> FocusBonusSnapshot(UnitEntityData ally) {
+            List<KeyValuePair<IncreaseWeaponEnhancementBonusOnTargetFocus, int>> saved = null;
+            for (int hand = 0; hand < 2; hand++) {
+                var held = (hand == 0 ? ally.Body?.PrimaryHand : ally.Body?.SecondaryHand)?.MaybeWeapon;
+                if (held == null) continue;
+                foreach (var enchantment in held.Enchantments) {
+                    foreach (var c in enchantment.Blueprint.GetComponents<IncreaseWeaponEnhancementBonusOnTargetFocus>()) {
+                        saved = saved ?? new List<KeyValuePair<IncreaseWeaponEnhancementBonusOnTargetFocus, int>>();
+                        saved.Add(new KeyValuePair<IncreaseWeaponEnhancementBonusOnTargetFocus, int>(c, c.m_CurrentEnhancementBonus));
+                    }
+                }
+            }
+            return saved;
+        }
+
+        // Computes ab - enemy.AC for the ABMinusAC condition property, where ab is the
+        // attack bonus AGAINST THIS ENEMY (see PartyBestAB). `allyPinUniqueId` is optional:
+        // empty / null => best AB among the party; set => AllyProvider.Resolve and use that
+        // specific ally's AB. Both paths go through the (attacker, enemy) cache, so enemy
+        // lists do not re-trigger the rule for the same pair within one tick.
         // Rule-scoped: CurrentOwner is the rule's owning unit (set in Evaluate, cleared in finally).
         // NaN when the party / pinned ally is empty/dead/weaponless or the enemy is null.
         static float ComputeABMinusAC(UnitEntityData enemy, string allyPinUniqueId) {
             if (enemy == null || CurrentOwner == null) return float.NaN;
 
-            float ab;
+            int ab;
             if (string.IsNullOrEmpty(allyPinUniqueId)) {
-                if (float.IsNaN(CurrentPartyBestAB))
-                    CurrentPartyBestAB = PartyBestAB(CurrentOwner);
-                ab = CurrentPartyBestAB;
+                ab = PartyBestAB(CurrentOwner, enemy);
             } else {
                 var pinned = AllyProvider.Resolve(allyPinUniqueId);
                 if (pinned == null) {
                     Log.Engine.Trace($"ABMinusAC: ally pin '{allyPinUniqueId}' did not resolve");
                     return float.NaN;
                 }
-                int rawAb = ComputeAB(pinned);
-                ab = rawAb == int.MinValue ? float.NaN : (float)rawAb;
+                ab = CachedAB(pinned, enemy);
             }
 
-            if (float.IsNaN(ab)) return float.NaN;
             int ac = enemy.Stats.AC.ModifiedValue;
-            float margin = ab - ac;
+            float margin = AbMargin.Margin(ab, ac);
+            if (float.IsNaN(margin)) return float.NaN;
             string source = string.IsNullOrEmpty(allyPinUniqueId) ? "partyBestAB" : $"ally='{allyPinUniqueId}'";
             Log.Engine.Trace($"ABMinusAC: {enemy.CharacterName} AC={ac}, AB={ab} ({source}) -> margin={margin}");
             return margin;
