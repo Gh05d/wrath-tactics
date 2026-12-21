@@ -69,19 +69,14 @@ namespace WrathTactics.UI {
             PopupSelector.CreateInRow(root, "Subject", 0.15f, subjectNames,
                 (int)condition.Subject, v => {
                     var oldProperty = condition.Property;
-                    bool wasCountSubject = IsCountSubject(condition.Subject);
+                    var oldSubject = condition.Subject;
                     condition.Subject = (ConditionSubject)v;
                     // Reset property to first valid for new subject
                     var validProps = GetPropertiesForSubject(condition.Subject);
                     if (!validProps.Contains(condition.Property) && validProps.Count > 0)
                         condition.Property = validProps[0];
                     ClearValue2OnSlotCountSwitch(oldProperty);
-                    ClearValue2OnEnergyResistSwitch(oldProperty);
-                    // Count subjects keep a count in Value2, other subjects an amount: crossing
-                    // between them with HasEnergyResistance selected must not carry the number over.
-                    if (wasCountSubject != IsCountSubject(condition.Subject)
-                        && condition.Property == ConditionProperty.HasEnergyResistance)
-                        condition.Value2 = "";
+                    ClearValue2OnResistAmountSwitch(oldSubject, oldProperty);
                     onChanged?.Invoke();
                     Rebuild();
                 });
@@ -97,7 +92,7 @@ namespace WrathTactics.UI {
                     var oldProperty = condition.Property;
                     if (v < currentProps.Count) condition.Property = currentProps[v];
                     ClearValue2OnSlotCountSwitch(oldProperty);
-                    ClearValue2OnEnergyResistSwitch(oldProperty);
+                    ClearValue2OnResistAmountSwitch(condition.Subject, oldProperty);
                     onChanged?.Invoke();
                     Rebuild();
                 });
@@ -486,8 +481,12 @@ namespace WrathTactics.UI {
         static bool IsSpellSlotsProperty(ConditionProperty p) =>
             p == ConditionProperty.SpellSlotsAtLevel || p == ConditionProperty.SpellSlotsAboveLevel;
 
-        static bool IsCountSubject(ConditionSubject s) =>
-            s == ConditionSubject.AllyCount || s == ConditionSubject.EnemyCount;
+        // Value2 holds a resistance amount only where the subject does not claim it itself
+        // (AllyCount/EnemyCount: count threshold, AllyByName: pinned ally).
+        static bool HoldsResistAmount(ConditionSubject s, ConditionProperty p) =>
+            p == ConditionProperty.HasEnergyResistance
+            && s != ConditionSubject.AllyCount && s != ConditionSubject.EnemyCount
+            && s != ConditionSubject.AllyByName;
 
         // Value2 is an optional amount typed by the user (empty = "at least one").
         static bool HasOptionalAmount(ConditionProperty p) =>
@@ -502,12 +501,11 @@ namespace WrathTactics.UI {
                 condition.Value2 = "";
         }
 
-        // HasEnergyResistance stores a resistance amount in Value2; a value typed under another
-        // meaning (ally pin, count) must not leak in or out, so entering/leaving it drops Value2.
-        void ClearValue2OnEnergyResistSwitch(ConditionProperty oldProperty) {
-            if (oldProperty == condition.Property) return;
-            if (oldProperty == ConditionProperty.HasEnergyResistance
-                || condition.Property == ConditionProperty.HasEnergyResistance)
+        // A value typed under another meaning (ally pin, count) must not leak into or out of the
+        // resistance amount. A count or a picked ally survives a property change: it stays valid.
+        void ClearValue2OnResistAmountSwitch(ConditionSubject oldSubject, ConditionProperty oldProperty) {
+            if (HoldsResistAmount(oldSubject, oldProperty)
+                != HoldsResistAmount(condition.Subject, condition.Property))
                 condition.Value2 = "";
         }
 

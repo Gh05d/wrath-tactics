@@ -234,7 +234,9 @@ namespace WrathTactics.Engine {
 
                 case ConditionProperty.HasEnergyResistance: {
                     int resist = GetEnergyResistance(unit, condition.Value);
-                    bool resMatch = MatchesEnergyResistance(resist, condition, useAmount: true);
+                    // AllyByName keeps the pinned ally's UniqueId in Value2 (hex, so it can parse as a number).
+                    bool resMatch = MatchesEnergyResistance(resist, condition,
+                        useAmount: condition.Subject != ConditionSubject.AllyByName);
                     Log.Engine.Trace($"HasEnergyResistance {condition.Value} on {unit.CharacterName}: resist={resist}, value2='{condition.Value2}', op={condition.Operator} -> {resMatch}");
                     return resMatch;
                 }

@@ -272,8 +272,8 @@ namespace WrathTactics.Engine {
         }
 
         // Engine-authoritative best attack bonus against `enemy` across all living party
-        // members. Uses RuleCalculateAttackBonus (with target), the same pure calculation the
-        // game runs for PowerAttack previews: it adds the target-dependent modifiers
+        // members. Uses RuleCalculateAttackBonus (with target), the calculation the
+        // game runs before the roll: it adds the target-dependent modifiers
         // (shoot-into-melee -4, concealment, flanking) on top of the WithoutTarget result.
         // NoAb on empty / fully-dead party.
         static int PartyBestAB(UnitEntityData owner, UnitEntityData enemy) {
@@ -290,8 +290,8 @@ namespace WrathTactics.Engine {
 
         // Per-ally AB against a specific enemy. Returns AbMargin.NoAb for ineligible (dead,
         // no weapon, not in game) so the caller can detect "no usable AB" without a separate
-        // flag. Weapon: main hand, else off hand, else unarmed. The rule is a pure
-        // calculation (no dice, no log), safe to trigger standalone.
+        // flag. Weapon: main hand, else off hand, else unarmed. The rule rolls no dice, but
+        // see FocusBonusSnapshot for the one handler that keeps state between attacks.
         static int ComputeAB(UnitEntityData ally, UnitEntityData enemy) {
             if (ally == null || enemy == null || !ally.IsInGame) return AbMargin.NoAb;
             if (ally.Descriptor?.State?.IsFinallyDead ?? false) return AbMargin.NoAb;
@@ -301,8 +301,33 @@ namespace WrathTactics.Engine {
                       ?? ally.Body?.EmptyHandWeapon;
             if (weapon == null) return AbMargin.NoAb;
 
-            var rule = Rulebook.Trigger(new RuleCalculateAttackBonus(ally, enemy, weapon, 0));
-            return rule.Result;
+            var focus = FocusBonusSnapshot(ally);
+            try {
+                return Rulebook.Trigger(new RuleCalculateAttackBonus(ally, enemy, weapon, 0)).Result;
+            } finally {
+                if (focus != null)
+                    foreach (var saved in focus) saved.Key.m_CurrentEnhancementBonus = saved.Value;
+            }
+        }
+
+        // Furyborn / Hope Crusher grow a bonus while their wielder keeps hitting one target, and
+        // reset it as soon as RuleCalculateAttackBonus runs against any OTHER unit (IL:
+        // IncreaseWeaponEnhancementBonusOnTargetFocus.OnEventAboutToTrigger). Asking for the AB
+        // against every enemy would wipe the bonus each tick, so it is saved and put back.
+        // Null when no held weapon has such an enchantment.
+        static List<KeyValuePair<IncreaseWeaponEnhancementBonusOnTargetFocus, int>> FocusBonusSnapshot(UnitEntityData ally) {
+            List<KeyValuePair<IncreaseWeaponEnhancementBonusOnTargetFocus, int>> saved = null;
+            for (int hand = 0; hand < 2; hand++) {
+                var held = (hand == 0 ? ally.Body?.PrimaryHand : ally.Body?.SecondaryHand)?.MaybeWeapon;
+                if (held == null) continue;
+                foreach (var enchantment in held.Enchantments) {
+                    foreach (var c in enchantment.Blueprint.GetComponents<IncreaseWeaponEnhancementBonusOnTargetFocus>()) {
+                        saved = saved ?? new List<KeyValuePair<IncreaseWeaponEnhancementBonusOnTargetFocus, int>>();
+                        saved.Add(new KeyValuePair<IncreaseWeaponEnhancementBonusOnTargetFocus, int>(c, c.m_CurrentEnhancementBonus));
+                    }
+                }
+            }
+            return saved;
         }
 
         // Computes ab - enemy.AC for the ABMinusAC condition property, where ab is the
