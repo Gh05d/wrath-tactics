@@ -142,6 +142,15 @@ namespace WrathTactics.Engine {
         /// </summary>
         internal const float SwiftOverlapMinStandardCooldown = 2.5f;
 
+        /// <summary>At most one cancelled auto-attack per unit and round (6 s, minus slack for
+        /// tick jitter). A free action never cools down, so a rule without a rule cooldown would
+        /// otherwise cancel every attack before its first swing and the unit would never hit.</summary>
+        internal const float AttackCancelSpacingSeconds = 5.5f;
+
+        internal static bool MayCancelAttack(float now, float? lastCancel) {
+            return lastCancel == null || now - lastCancel.Value >= AttackCancelSpacingSeconds;
+        }
+
         /// <summary>
         /// Decides whether issuing a command in <paramref name="issuing"/> would destroy or be
         /// destroyed by an unfinished animated command (UnitUseAbility / UnitAttack) currently
@@ -202,7 +211,10 @@ namespace WrathTactics.Engine {
             // The caller must END that attack before issuing: a pending one would start later
             // on top of our Swift animation and abort it (Fact 2). Foreign casts and our own
             // attacks fall through to the checks below.
-            if (!occupantOwn && !occupantIsCast) return SlotConflict.None;
+            // Not while our own slot still cools down: our command would only wait there, and the
+            // party AI does nothing while it is unfinished, so the unit would stand idle.
+            if (!occupantOwn && !occupantIsCast)
+                return issuingSlotOnCooldown ? SlotConflict.Pending : SlotConflict.None;
 
             // Fact 2: a started, unfinished animated command owns the AnimationManager.
             // (Also covers Standard-over-Move: Run(Standard) removes the Move command, and

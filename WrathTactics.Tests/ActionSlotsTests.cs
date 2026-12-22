@@ -150,10 +150,28 @@ namespace WrathTactics.Tests {
         public void any_slot_may_interrupt_a_foreign_auto_attack_in_every_state(
             UnitCommand.CommandType issuing, UnitCommand.CommandType occupied, bool started, bool approaching) {
             // The party AI re-issues its attack after our command, exactly as after a click.
-            // Neither a spent issuing slot nor a fresh Standard cooldown changes that.
+            // A fresh Standard cooldown does not change that.
             Assert.Equal(SlotConflict.None,
                 ActionSlots.CheckConflict(issuing, occupied, occupantStarted: started, occupantApproaching: approaching, occupantOwn: false, occupantIsCast: false,
+                    issuingSlotOnCooldown: false, standardCooldownRemaining: 0f));
+        }
+
+        [Theory]
+        [InlineData(Swf, true)]
+        [InlineData(Swf, false)]
+        [InlineData(Std, false)]
+        public void an_auto_attack_is_not_cancelled_for_a_slot_that_still_cools_down(UnitCommand.CommandType issuing, bool started) {
+            Assert.Equal(SlotConflict.Pending,
+                ActionSlots.CheckConflict(issuing, issuing == Std ? Swf : Std, occupantStarted: started, occupantApproaching: false, occupantOwn: false, occupantIsCast: false,
                     issuingSlotOnCooldown: true, standardCooldownRemaining: 0f));
+        }
+
+        [Fact]
+        public void one_cancelled_attack_per_round() {
+            Assert.True(ActionSlots.MayCancelAttack(100f, null));
+            Assert.False(ActionSlots.MayCancelAttack(100.5f, 100f));
+            Assert.False(ActionSlots.MayCancelAttack(103f, 100f));
+            Assert.True(ActionSlots.MayCancelAttack(106f, 100f));
         }
 
         [Theory]
