@@ -40,6 +40,15 @@ namespace WrathTactics.Tests {
                 RuleSummary.Describe(rule, Names, 9));
         }
 
+        [Theory]
+        [InlineData("", "Is pet: No")]
+        [InlineData("false", "Is pet: No")]
+        [InlineData("true", "Is pet")]
+        public void Yes_no_reads_like_it_evaluates(string value, string expected) =>
+            Assert.Equal($"If Ally: {expected} then Heal on Condition target",
+                RuleSummary.Describe(Rule(ActionType.Heal, TargetType.ConditionTarget,
+                    Group(Cond(ConditionSubject.Ally, ConditionProperty.IsPet, ConditionOperator.Equal, value))), Names, 9));
+
         [Fact]
         public void Surplus_conditions_are_counted_and_the_action_stays() {
             var c = Cond(ConditionSubject.Enemy, ConditionProperty.AC, ConditionOperator.GreaterOrEqual, "25");

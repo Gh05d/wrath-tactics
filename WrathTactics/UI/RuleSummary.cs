@@ -158,7 +158,9 @@ namespace WrathTactics.UI {
         static string With(string label, string detail) => string.IsNullOrEmpty(detail) ? label : $"{label}: {detail}";
 
         static string YesNo(string label, Condition c) =>
-            string.Equals(c.Value, "false", StringComparison.OrdinalIgnoreCase) ? $"{label}: {"bool.no".i18n()}" : label;
+            // Empty counts as "no", like ConditionEvaluator.ParseBoolValue.
+            string.IsNullOrEmpty(c.Value) || string.Equals(c.Value, "false", StringComparison.OrdinalIgnoreCase)
+                ? $"{label}: {"bool.no".i18n()}" : label;
 
         // Falls back to the stored key when a hand-edited value has no label.
         static string Keyed(string type, string value) {

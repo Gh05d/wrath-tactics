@@ -254,7 +254,7 @@ namespace WrathTactics.UI {
                     if (isBool) {
                         var yesNo = new List<string> { "bool.yes".i18n(), "bool.no".i18n() };
                         // Default before the index: an empty Value showed "No" while storing "true".
-                        if (string.IsNullOrEmpty(condition.Value)) condition.Value = "true";
+                        if (string.IsNullOrEmpty(condition.Value)) { condition.Value = "true"; onChanged?.Invoke(); }
                         int yIdx = string.Equals(condition.Value, "true", StringComparison.OrdinalIgnoreCase) ? 0 : 1;
                         PopupSelector.CreateInRow(root, "CompactBoolValue", 0.30f, yesNo, yIdx, v => {
                             condition.Value = v == 0 ? "true" : "false";
@@ -410,7 +410,7 @@ namespace WrathTactics.UI {
 
                     var yesNo = new List<string> { "bool.yes".i18n(), "bool.no".i18n() };
                     // Default before the index: an empty Value showed "No" while storing "true".
-                    if (string.IsNullOrEmpty(condition.Value)) condition.Value = "true";
+                    if (string.IsNullOrEmpty(condition.Value)) { condition.Value = "true"; onChanged?.Invoke(); }
                     int yIdx = string.Equals(condition.Value, "true", StringComparison.OrdinalIgnoreCase)
                         ? 0 : 1;
 
@@ -661,8 +661,9 @@ namespace WrathTactics.UI {
 
         static string AbilityFilterLabel(string guid) {
             if (string.IsNullOrEmpty(guid)) return "placeholder.any_ability".i18n();
-            var name = Kingmaker.Blueprints.ResourcesLibrary
-                .TryGetBlueprint<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>(guid)?.Name;
+            // Untyped: TryGetBlueprint<T> throws on another type, and Value may still hold a buff from the previous property.
+            var name = (Kingmaker.Blueprints.ResourcesLibrary.TryGetBlueprint<Kingmaker.Blueprints.BlueprintScriptableObject>(guid)
+                as Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility)?.Name;
             return string.IsNullOrEmpty(name) ? guid : name;
         }
 
