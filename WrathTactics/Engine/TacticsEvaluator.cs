@@ -213,7 +213,7 @@ namespace WrathTactics.Engine {
             /// <summary>One command per slot per tick, indexed by (int)UnitCommand.CommandType.</summary>
             public readonly bool[] SlotUsed = new bool[4];
             public readonly HashSet<string> TogglesUsed = new HashSet<string>();
-            /// <summary>Set when a weapon switch was issued this tick, or when a MoveToTarget / MoveAwayFromTarget rule matched and its own walk is still under
+            /// <summary>Set when an own weapon switch was issued or is under way, or when a MoveToTarget / MoveAwayFromTarget rule matched and its own walk is still under
             /// way: label of that rule. Lower rules must not issue a Standard or Move command —
             /// either would cancel the walk (paired slots), inverting the list priority
             /// (Nexus, 1.31.0: Cackle below the walk rule stopped the walk every tick).</summary>
@@ -289,6 +289,14 @@ namespace WrathTactics.Engine {
                 }
 
                 var slot = ActionSlots.Classify(rule.Action.Type, abilitySlot);
+
+                // Own switch still under way: let it finish and keep the paired slots for it.
+                if (rule.Action.Type == ActionType.SwitchWeaponSet
+                    && ActionValidator.SwitchInProgress(unit, rule.Action.WeaponSetIndex)) {
+                    if (tick.WalkHold == null) tick.WalkHold = $"Rule {i} \"{rule.Name}\" ({source})";
+                    Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): weapon switch in progress");
+                    continue;
+                }
 
                 // Priority gate: only Standard-slot rules participate in DAO-style
                 // preemption, because ActiveRuleTracker only ever records those.

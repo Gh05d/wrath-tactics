@@ -1,4 +1,6 @@
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using WrathTactics.Logging;
 
 namespace WrathTactics.Engine {
@@ -23,6 +25,17 @@ namespace WrathTactics.Engine {
                 return false;
             }
             return true;
+        }
+
+        /// <summary>True while an own switch to this set is pending or running. The set index only
+        /// changes when the command acts, so CanSwitchWeaponSet still says yes; issuing again would
+        /// interrupt the running switch and start over.</summary>
+        internal static bool SwitchInProgress(UnitEntityData owner, int targetIndex) {
+            var slots = owner?.Commands?.Raw;
+            int move = (int)UnitCommand.CommandType.Move;
+            if (slots == null || move >= slots.Length) return false;
+            return slots[move] is UnitSwitchHandEquipmentSet cmd && !cmd.IsFinished
+                && cmd.HandEquipmentSetIndex == targetIndex && PlayerCommandGuard.IsOurs(owner, cmd);
         }
     }
 }
