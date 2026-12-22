@@ -135,8 +135,9 @@ namespace WrathTactics.UI {
                 case ActionType.SwitchWeaponSet:
                     return With(label, Strings.Format("weapon_set.label", a.WeaponSetIndex + 1));
                 case ActionType.MoveToTarget:
+                    return With(label, "action.move.within".i18n() + " " + EnumLabels.For(a.MoveWithin));
                 case ActionType.MoveAwayFromTarget:
-                    return With(label, EnumLabels.For(a.MoveWithin));
+                    return With(label, "action.move.beyond".i18n() + " " + EnumLabels.For(a.MoveWithin));
                 default:
                     return label;
             }
