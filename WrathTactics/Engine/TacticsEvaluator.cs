@@ -213,7 +213,7 @@ namespace WrathTactics.Engine {
             /// <summary>One command per slot per tick, indexed by (int)UnitCommand.CommandType.</summary>
             public readonly bool[] SlotUsed = new bool[4];
             public readonly HashSet<string> TogglesUsed = new HashSet<string>();
-            /// <summary>Set when a MoveToTarget / MoveAwayFromTarget rule matched and its own walk is still under
+            /// <summary>Set when a weapon switch was issued this tick, or when a MoveToTarget / MoveAwayFromTarget rule matched and its own walk is still under
             /// way: label of that rule. Lower rules must not issue a Standard or Move command —
             /// either would cancel the walk (paired slots), inverting the list priority
             /// (Nexus, 1.31.0: Cackle below the walk rule stopped the walk every tick).</summary>
@@ -301,7 +301,7 @@ namespace WrathTactics.Engine {
                 // A higher rule's walk is under way: a Standard or Move command from a lower
                 // rule would cancel it (paired slots). Swift/Free commands leave it alone.
                 if (tick.WalkHold != null && ActionSlots.HeldByWalk(slot)) {
-                    Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): waiting for walk to finish ({tick.WalkHold})");
+                    Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): waiting for walk or weapon switch ({tick.WalkHold})");
                     continue;
                 }
 
@@ -396,8 +396,9 @@ namespace WrathTactics.Engine {
                     // The walk holds its priority from the tick it is issued in. Without this
                     // a lower Standard rule fired in the same tick and cancelled the fresh walk
                     // (paired slots); the hold above only started on the next tick, when the
-                    // validator declines the rule with "walk in progress".
-                    if (ActionValidator.IsWalkAction(rule.Action.Type) && issuedCmd != null && tick.WalkHold == null) {
+                    // validator declines the rule with "walk in progress". A weapon switch sits in
+                    // the same slot and is lost the same way (switch rule above an attack rule).
+                    if (ActionSlots.HoldsLowerRulesOnceIssued(rule.Action.Type) && issuedCmd != null && tick.WalkHold == null) {
                         tick.WalkHold = $"Rule {i} \"{rule.Name}\" ({source})";
                     }
                     Log.Engine.Info($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): EXECUTED [{SlotLabel(slot)}] -> {FormatTarget(target)}");

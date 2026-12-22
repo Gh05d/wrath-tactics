@@ -19,6 +19,6 @@ Preset `…0005` walks to within Melee (2 m) of a **pinned ally** (Short was too
 `Filter` = the ally's `UniqueId`; the fixture pins Arasmes in Pascal's save,
 `43b607d1-766c-4cac-8034-adfd79124293` — replace for another save, ids are in
 `UserSettings/tactics-<GameId>.json`). Apply to Ember, start a fight with her well behind Arasmes.
-Expected log: `MoveToTarget: Ember -> Arasmes …` once, then `waiting for walk to finish (Rule N …)`
+Expected log: `MoveToTarget: Ember -> Arasmes …` once, then `waiting for walk or weapon switch (Rule N …)`
 on the Cackle line every tick until `UnitMoveTo [Move] ended: Success`, then Cackle fires.
 No `Move action spent` on the walk rule.

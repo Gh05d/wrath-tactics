@@ -35,9 +35,11 @@ namespace WrathTactics.Engine {
                 case ActionType.ThrowSplash:
                     return UnitCommand.CommandType.Standard;
 
-                // UnitSwitchHandEquipmentSet is CommandType.Free (IL-verified).
+                // UnitSwitchHandEquipmentSet's constructor calls base(CommandType.Move).
+                // Not animated, but Run(Move) removes the paired Standard command, so it
+                // goes through the cross-slot check like a walk.
                 case ActionType.SwitchWeaponSet:
-                    return UnitCommand.CommandType.Free;
+                    return UnitCommand.CommandType.Move;
 
                 // UnitMoveTo lives in the Move slot. Not animated, but Run(Move) removes the
                 // paired Standard command, so it goes through the cross-slot check.
@@ -89,11 +91,20 @@ namespace WrathTactics.Engine {
 
         /// <summary>
         /// Rule types whose command must pass HasCrossSlotConflict: every animated command,
-        /// plus MoveToTarget — UnitMoveTo plays no animation, but issuing it removes an own
-        /// pending or running Standard command through the paired-slot rule.
+        /// plus walks and weapon switches — they play no animation, but issuing them removes
+        /// an own pending or running Standard command through the paired-slot rule.
         /// </summary>
         internal static bool NeedsCrossSlotCheck(ActionType type) {
-            return IssuesAnimatedCommand(type) || ActionValidator.IsWalkAction(type);
+            return IssuesAnimatedCommand(type) || HoldsLowerRulesOnceIssued(type);
+        }
+
+        /// <summary>
+        /// Move commands the cross-slot check cannot see as an occupant (it looks at
+        /// UnitUseAbility / UnitAttack only). Once one is issued, a lower Standard or Move
+        /// rule in the same tick would remove it again, so the evaluator holds those rules.
+        /// </summary>
+        internal static bool HoldsLowerRulesOnceIssued(ActionType type) {
+            return ActionValidator.IsWalkAction(type) || type == ActionType.SwitchWeaponSet;
         }
 
         /// <summary>

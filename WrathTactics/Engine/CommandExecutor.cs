@@ -373,7 +373,7 @@ namespace WrathTactics.Engine {
             }
         }
 
-        // UnitSwitchHandEquipmentSet IL (ctor + OnAction): CommandType=Free, OnAction calls
+        // UnitSwitchHandEquipmentSet IL (ctor + OnAction): CommandType=Move, OnAction calls
         // unit.Body.set_CurrentHandEquipmentSetIndex(idx). It IS a real UnitCommand (queued via
         // Commands.Run), so ActiveRuleTracker can gate on it via issuedCommand. Engine respects
         // Quick Draw and reach-feat timing downstream — we don't model action economy here.

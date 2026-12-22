@@ -41,11 +41,30 @@ namespace WrathTactics.Tests {
         }
 
         [Fact]
-        public void switch_weapon_set_is_a_free_action() {
-            Assert.Equal(UnitCommand.CommandType.Free,
+        public void switch_weapon_set_is_a_move_action() {
+            Assert.Equal(UnitCommand.CommandType.Move,
                 ActionSlots.Classify(ActionType.SwitchWeaponSet, null));
-            Assert.Equal(UnitCommand.CommandType.Free,
+            Assert.Equal(UnitCommand.CommandType.Move,
                 ActionSlots.Classify(ActionType.SwitchWeaponSet, UnitCommand.CommandType.Standard));
+        }
+
+        [Fact]
+        public void switch_weapon_set_waits_for_own_standard_command() {
+            Assert.True(ActionSlots.NeedsCrossSlotCheck(ActionType.SwitchWeaponSet));
+            var slot = ActionSlots.Classify(ActionType.SwitchWeaponSet, null).Value;
+            foreach (bool started in new[] { false, true })
+                Assert.Equal(SlotConflict.PairedOwn, ActionSlots.CheckConflict(slot,
+                    UnitCommand.CommandType.Standard, started, false, true, true, false, 0f));
+        }
+
+        [Theory]
+        [InlineData(ActionType.SwitchWeaponSet, true)]
+        [InlineData(ActionType.MoveToTarget, true)]
+        [InlineData(ActionType.MoveAwayFromTarget, true)]
+        [InlineData(ActionType.CastAbility, false)]
+        [InlineData(ActionType.AttackTarget, false)]
+        public void fresh_unanimated_move_holds_lower_rules(ActionType type, bool expected) {
+            Assert.Equal(expected, ActionSlots.HoldsLowerRulesOnceIssued(type));
         }
 
         [Fact]
