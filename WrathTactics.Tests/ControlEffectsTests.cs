@@ -20,14 +20,23 @@ namespace WrathTactics.Tests {
         [InlineData(true, -1, true)]   // field unreadable: err towards "controlled"
         [InlineData(false, 1, false)]  // no ChangeFaction component
         public void Dominating_effect_requires_change_faction_to_caster(bool has, int type, bool expected) {
-            Assert.Equal(expected, ControlEffects.IsDominatingEffect(has, type));
+            Assert.Equal(expected, ControlEffects.IsDominatingEffect(has, type, suppressed: false));
         }
 
         [Theory]
         [InlineData(true, true)]
         [InlineData(false, false)]
         public void Charming_effect_is_neutral_to_faction(bool has, bool expected) {
-            Assert.Equal(expected, ControlEffects.IsCharmingEffect(has));
+            Assert.Equal(expected, ControlEffects.IsCharmingEffect(has, suppressed: false));
+        }
+
+        // Unbreakable Heart suppresses Dominate Person: the buff stays on the unit but is turned off, and the
+        // companion is back under control. Counting it kept the freed companion's rules suspended.
+        [Fact]
+        public void Suppressed_effect_no_longer_controls_the_unit() {
+            Assert.False(ControlEffects.IsDominatingEffect(true, 1, suppressed: true));
+            Assert.False(ControlEffects.IsDominatingEffect(true, -1, suppressed: true));
+            Assert.False(ControlEffects.IsCharmingEffect(true, suppressed: true));
         }
 
         [Fact]

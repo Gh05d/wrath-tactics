@@ -16,6 +16,8 @@ namespace WrathTactics.Engine {
     /// ChangeFaction.m_Type and its ChangeType enum are private, hence one cached reflection read.
     /// The party list (Player.PartyAndPets) keeps a dominated companion: ChangeFaction only
     /// switches faction + group (IL OnTurnOn), it never touches party membership.
+    /// A suppressed buff (Unbreakable Heart on Dominate Person) does not count: the game keeps the
+    /// fact in Buffs.RawFacts but turns it off, and ChangeFaction.OnTurnOff gives the unit back.
     /// </summary>
     internal static class ControlEffects {
         internal const int ChangeTypeToCaster = 1;
@@ -30,13 +32,13 @@ namespace WrathTactics.Engine {
         /// private field could not be read: then any ChangeFaction counts, as the safer
         /// reading of "someone else controls this unit".
         /// </summary>
-        internal static bool IsDominatingEffect(bool hasChangeFaction, int changeType) {
-            if (!hasChangeFaction) return false;
+        internal static bool IsDominatingEffect(bool hasChangeFaction, int changeType, bool suppressed) {
+            if (!hasChangeFaction || suppressed) return false;
             return changeType < 0 || changeType == ChangeTypeToCaster;
         }
 
-        internal static bool IsCharmingEffect(bool hasNeutralToFaction) {
-            return hasNeutralToFaction;
+        internal static bool IsCharmingEffect(bool hasNeutralToFaction, bool suppressed) {
+            return hasNeutralToFaction && !suppressed;
         }
 
         internal static bool IsDominated(UnitEntityData unit) {
@@ -45,7 +47,7 @@ namespace WrathTactics.Engine {
                 var cf = buff.Blueprint?.GetComponent<ChangeFaction>();
                 if (cf == null) continue;
                 int type = ChangeTypeField != null ? (int)ChangeTypeField.GetValue(cf) : -1;
-                if (!IsDominatingEffect(true, type)) continue;
+                if (!IsDominatingEffect(true, type, buff.IsSuppressed)) continue;
                 Log.Engine.Trace($"ControlEffects: {unit.CharacterName} dominated by '{buff.Blueprint.name}' (ChangeFaction type={type})");
                 return true;
             }
@@ -55,7 +57,7 @@ namespace WrathTactics.Engine {
         internal static bool IsCharmed(UnitEntityData unit) {
             if (unit?.Buffs == null) return false;
             foreach (var buff in unit.Buffs.RawFacts) {
-                if (!IsCharmingEffect(buff.Blueprint?.GetComponent<NeutralToFaction>() != null)) continue;
+                if (!IsCharmingEffect(buff.Blueprint?.GetComponent<NeutralToFaction>() != null, buff.IsSuppressed)) continue;
                 Log.Engine.Trace($"ControlEffects: {unit.CharacterName} charmed by '{buff.Blueprint.name}' (NeutralToFaction)");
                 return true;
             }
