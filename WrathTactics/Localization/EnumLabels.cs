@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Kingmaker.UnitLogic.Abilities;
+using WrathTactics.Engine;
 using WrathTactics.Models;
 
 namespace WrathTactics.Localization {
@@ -14,6 +15,7 @@ namespace WrathTactics.Localization {
         public static string For(ThrowSplashMode v) => $"enum.splash_mode.{v}".i18n();
         public static string For(RangeBracket v) => $"enum.range.{v}".i18n();
         public static string For(HealEnergyType v) => $"enum.heal_energy.{v}".i18n();
+        public static string For(AbilityGroup v) => $"enum.ability_group.{v}".i18n();
 
         public static List<string> NamesFor<T>() where T : Enum {
             var values = (T[])Enum.GetValues(typeof(T));

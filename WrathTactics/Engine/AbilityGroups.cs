@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Kingmaker.Blueprints.Classes.Spells;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using WrathTactics.Models;
@@ -20,16 +21,42 @@ namespace WrathTactics.Engine {
     internal static class AbilityGroups {
         public const string Prefix = "group:";
 
-        // Control: hard crowd-control and movement denial. Descriptors verified present in the game's
-        // SpellDescriptor enum (IL).
+        // Control: hard crowd-control and movement denial. Blindness is not in the mask: Flare and
+        // Flare Burst carry it but only dazzle. The blinding spells are in ControlSpells instead.
         const SpellDescriptor ControlMask =
             SpellDescriptor.Paralysis | SpellDescriptor.Stun | SpellDescriptor.Sleep
             | SpellDescriptor.Daze | SpellDescriptor.Fear | SpellDescriptor.Compulsion
-            | SpellDescriptor.Charm | SpellDescriptor.MovementImpairing;
+            | SpellDescriptor.Charm | SpellDescriptor.MovementImpairing
+            | SpellDescriptor.Confusion | SpellDescriptor.Petrified | SpellDescriptor.Nauseated;
 
-        const SpellDescriptor DamageMask =
-            SpellDescriptor.Fire | SpellDescriptor.Cold | SpellDescriptor.Electricity
-            | SpellDescriptor.Acid | SpellDescriptor.Sonic;
+        /// <summary>
+        /// Spells whose main effect is control but whose blueprint has no descriptor in ControlMask.
+        /// Variants (Command: Halt, ...) match through their parent.
+        /// </summary>
+        internal static readonly HashSet<string> ControlSpells = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+            "f492622e473d34747806bdb39356eb89", // Slow
+            "3ec75caee2a44997b90db04f354e0b65", // BloodSlowAbility
+            "6b30813c3709fc44b92dc8fd8191f345", // SlowMud
+            "feb70aab86cc17f4bb64432c83737ac2", // Command
+            "cb15cc8d7a5480648855a23b3ba3f93d", // CommandGreater
+            "97b3e5738b5db4e49a0274294d22148e", // HellknightCommandAbility
+            "46fd02ad56c35224c9c91c88cd457791", // Blindness
+            "71a0b8c29e35c6d4bb8a6d4dd8ccd33c", // BlindnessTiefling
+            "e96424f70ff884947b06f41a765b7658", // Sunburst
+            "ce7dad2b25acf85429b6c9550787b2d9", // Glitterdust
+            "7b6bcd89a12c2954cae7821432c90a7e", // GlitterdustAasimar
+            "68a9e6d7256f1354289a39003a46d826", // StinkingCloud
+            "91da41b9793a4624797921f221db653c", // ColorSpray
+            "b45ef568c664c6643982ba089339dbfc", // ColorSprayOread
+            "4b8265132f9c8174f87ce7fa6d0fe47b", // RainbowPattern
+            "4dc60d08c6c4d3c47b413904e4de5ff0", // ScintillatingPattern
+            "12fb4a4c22549c74d949e2916a2f0b6a", // PhantasmalWeb
+            "65e8d23aef5e7784dbeb27b1fca40931", // IcyPrison
+            "1852a9393a23d5741b650a1ea7078abc", // IcyPrisonMass
+        };
+
+        // Fire, Cold, Electricity, Acid, Sonic. Shown as "Elemental damage"; the key stays "Damage".
+        const SpellDescriptor DamageMask = SpellDescriptorOperations.ElementalDescriptors;
 
         // Heal by descriptor in addition to the name keywords of ActionValidator.ClassifyHeal:
         // RestoreHP / ChannelPositiveHeal are the engine's own flags for HP restoration.
@@ -50,22 +77,38 @@ namespace WrathTactics.Engine {
             return Enum.TryParse(key, false, out group);
         }
 
-        /// <summary>Groups of a blueprint: heal by ClassifyHeal name keywords, rest by descriptor bits.</summary>
+        /// <summary>
+        /// Groups of a blueprint: heal by ClassifyHeal name keywords, control also by ControlSpells,
+        /// rest by descriptor bits. A sticky-touch cast counts with the descriptor of the touch it
+        /// delivers: Breath of Life itself only carries Cure, its touch carries RestoreHP.
+        /// </summary>
         public static AbilityGroup Classify(BlueprintAbility blueprint) {
             if (blueprint == null) return AbilityGroup.None;
-            return Classify(ActionValidator.ClassifyHeal(blueprint) == HealEnergyType.Positive,
-                blueprint.SpellDescriptor);
+            var descriptor = blueprint.SpellDescriptor;
+            var touch = blueprint.StickyTouch?.TouchDeliveryAbility;
+            if (touch != null) descriptor |= touch.SpellDescriptor;
+            return Classify(ActionValidator.ClassifyHeal(blueprint) == HealEnergyType.Positive, descriptor,
+                IsControlSpell(blueprint.AssetGuid.ToString(), blueprint.Parent?.AssetGuid.ToString()),
+                blueprint.CanTargetEnemies);
         }
+
+        /// <summary>
+        /// Pure lookup in ControlSpells by the ability's own GUID or that of its variant parent.
+        /// </summary>
+        internal static bool IsControlSpell(string guid, string parentGuid) =>
+            (guid != null && ControlSpells.Contains(guid)) || (parentGuid != null && ControlSpells.Contains(parentGuid));
 
         /// <summary>
         /// Groups of a cast ability. <paramref name="isPositiveHeal"/> is the name-keyword verdict
         /// (<c>ClassifyHeal == Positive</c>); the descriptor bits come from
-        /// <c>BlueprintAbility.SpellDescriptor</c>. A spell can be in several groups.
+        /// <c>BlueprintAbility.SpellDescriptor</c>. An ability that cannot target enemies is never
+        /// Control: Rage and Blessing of Luck and Resolve carry Compulsion. A spell can be in several groups.
         /// </summary>
-        public static AbilityGroup Classify(bool isPositiveHeal, SpellDescriptor descriptor) {
+        public static AbilityGroup Classify(bool isPositiveHeal, SpellDescriptor descriptor,
+            bool isControlSpell = false, bool canTargetEnemies = true) {
             var groups = AbilityGroup.None;
             if (isPositiveHeal || (descriptor & HealMask) != 0) groups |= AbilityGroup.Healing;
-            if ((descriptor & ControlMask) != 0) groups |= AbilityGroup.Control;
+            if (canTargetEnemies && (isControlSpell || (descriptor & ControlMask) != 0)) groups |= AbilityGroup.Control;
             if ((descriptor & DamageMask) != 0) groups |= AbilityGroup.Damage;
             return groups;
         }

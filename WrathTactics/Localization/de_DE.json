@@ -347,7 +347,7 @@
   "enum.descriptor.Bleed": "Blutung",
   "enum.ability_group.Healing": "Heilung",
   "enum.ability_group.Control": "Kontrolle",
-  "enum.ability_group.Damage": "Schaden",
+  "enum.ability_group.Damage": "Elementarschaden",
 
   "enum.energy.Fire": "Feuer",
   "enum.energy.Cold": "Kälte",

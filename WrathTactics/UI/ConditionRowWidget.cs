@@ -655,7 +655,7 @@ namespace WrathTactics.UI {
                 foreach (var group in new[] { WrathTactics.Engine.AbilityGroup.Healing,
                     WrathTactics.Engine.AbilityGroup.Control, WrathTactics.Engine.AbilityGroup.Damage }) {
                     entries.Add(new SpellDropdownProvider.SpellEntry(
-                        $"enum.ability_group.{group}".i18n(), WrathTactics.Engine.AbilityGroups.ToFilter(group)));
+                        EnumLabels.For(group), WrathTactics.Engine.AbilityGroups.ToFilter(group)));
                 }
                 entries.AddRange(SpellDropdownProvider.GetPartyFilterEntries(
                     Kingmaker.Game.Instance.Player.PartyAndPets));
@@ -670,7 +670,7 @@ namespace WrathTactics.UI {
         static string AbilityFilterLabel(string guid) {
             if (string.IsNullOrEmpty(guid)) return "placeholder.any_ability".i18n();
             if (WrathTactics.Engine.AbilityGroups.TryParse(guid, out var group))
-                return $"enum.ability_group.{group}".i18n();
+                return EnumLabels.For(group);
             // Untyped: TryGetBlueprint<T> throws on another type, and Value may still hold a buff from the previous property.
             var name = (Kingmaker.Blueprints.ResourcesLibrary.TryGetBlueprint<Kingmaker.Blueprints.BlueprintScriptableObject>(guid)
                 as Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility)?.Name;

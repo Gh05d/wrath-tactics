@@ -347,7 +347,7 @@
   "enum.descriptor.Bleed": "Кровотечение",
   "enum.ability_group.Healing": "Лечение",
   "enum.ability_group.Control": "Контроль",
-  "enum.ability_group.Damage": "Урон",
+  "enum.ability_group.Damage": "Урон стихиями",
 
   "enum.energy.Fire": "Огонь",
   "enum.energy.Cold": "Холод",
