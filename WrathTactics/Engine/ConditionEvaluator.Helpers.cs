@@ -425,7 +425,8 @@ namespace WrathTactics.Engine {
         static bool EvaluateResource(Condition condition, UnitEntityData unit) {
             if (string.IsNullOrEmpty(condition.Value)) return false;
             var blueprint = Kingmaker.Blueprints.ResourcesLibrary
-                .TryGetBlueprint<Kingmaker.Blueprints.BlueprintAbilityResource>(condition.Value);
+                .TryGetBlueprint<Kingmaker.Blueprints.BlueprintScriptableObject>(condition.Value)
+                as Kingmaker.Blueprints.BlueprintAbilityResource;   // the typed overload throws on another type
             if (blueprint == null) return false;
             int remaining = unit.Resources.GetResourceAmount(blueprint);
             bool match = MatchesResourceAmount(remaining, condition);

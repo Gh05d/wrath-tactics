@@ -429,7 +429,7 @@ namespace WrathTactics.UI {
             if (rule.Target.Type != TargetType.Self || string.IsNullOrEmpty(abilityKey)) return false;
             var parsed = SpellDropdownProvider.ParseKey(abilityKey);
             var guid = string.IsNullOrEmpty(parsed.VariantGuid) ? parsed.BlueprintGuid : parsed.VariantGuid;
-            var bp = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(guid);
+            var bp = ResourcesLibrary.TryGetBlueprint<BlueprintScriptableObject>(guid) as BlueprintAbility;
             if (bp == null) return false;
             var defaultTarget = TargetDefaults.ForAbility(rule.Target.Type, bp.CanTargetEnemies, bp.CanTargetFriends, bp.CanTargetSelf);
             if (!defaultTarget.HasValue) return false;

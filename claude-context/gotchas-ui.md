@@ -51,3 +51,5 @@ Operative rules for `UI/` (TacticsPanel, RuleEditorWidget, ConditionRowWidget, P
 - **Scroll views use `ClickSafeScrollRect`**, otherwise a click that slips more than 5 px becomes a list drag.
 - **`CameraInputBlock` stops edge scrolling and wheel zoom while the panel is open.** `CameraRig.AddLeft/…` add up in `m_ScrollOffset` and only `TickScroll` clears it, so the prefix that skips the tick has to zero it.
 - **Band texts share one outlined material** (`Widgets.ApplyBandOutline`). TMP's `outlineWidth` setter clones the material per label and `TextMeshProUGUI.OnDestroy` does not free it.
+- **`ResourcesLibrary.TryGetBlueprint<T>` casts hard** (`unbox.any`, IL): a GUID of another type throws `InvalidCastException` instead of returning null. In UI code one such rule stopped the whole list from rendering (collapsed card with a Resource condition, 2026-12-22). Load `TryGetBlueprint<BlueprintScriptableObject>(guid)` and use `as`.
+- **Never rebuild an inactive card**: TMP measures label widths only on active objects, so the header buttons overlap afterwards. Activate, rebuild, then `ApplyFilter()` (`SetAllCollapsed`).

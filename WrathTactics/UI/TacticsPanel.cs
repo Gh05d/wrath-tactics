@@ -637,8 +637,13 @@ namespace WrathTactics.UI {
         }
 
         void SetAllCollapsed(bool collapsed) {
-            foreach (var card in ruleListContent.GetComponentsInChildren<RuleEditorWidget>())
+            // Cards hidden by the name filter follow too. They must be active while they are
+            // rebuilt: TMP measures label widths only then, and the header buttons would overlap.
+            foreach (var card in ruleListContent.GetComponentsInChildren<RuleEditorWidget>(true)) {
+                card.gameObject.SetActive(true);
                 card.SetCollapsed(collapsed);
+            }
+            ApplyFilter();
         }
 
         // Pack chip: ink pill with the pack's colour dot. One click opens a menu with both

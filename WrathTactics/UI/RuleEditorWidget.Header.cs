@@ -87,8 +87,9 @@ namespace WrathTactics.UI {
             if (string.IsNullOrEmpty(abilityKey)) return "";
             var parsed = SpellDropdownProvider.ParseKey(abilityKey);
             var guid = string.IsNullOrEmpty(parsed.VariantGuid) ? parsed.BlueprintGuid : parsed.VariantGuid;
-            string name = ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(guid)?.Name;
-            if (string.IsNullOrEmpty(name)) name = ResourcesLibrary.TryGetBlueprint<BlueprintItem>(guid)?.Name;
+            // TryGetBlueprint<T> casts hard and throws on another type, so load untyped and use `as`.
+            var bp = ResourcesLibrary.TryGetBlueprint<BlueprintScriptableObject>(guid);
+            string name = (bp as BlueprintUnitFact)?.Name ?? (bp as BlueprintItem)?.Name;
             if (!string.IsNullOrEmpty(name)) return name;
             return abilityKey.Substring(0, System.Math.Min(8, abilityKey.Length)) + "\u2026";
         }
@@ -96,8 +97,9 @@ namespace WrathTactics.UI {
         // Buffs are unit facts; resources and nameless blueprints fall back to the internal name.
         static string DescribeBlueprint(string guid) {
             if (string.IsNullOrEmpty(guid)) return "?";
-            string name = ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(guid)?.Name;
-            if (string.IsNullOrEmpty(name)) name = ResourcesLibrary.TryGetBlueprint<BlueprintScriptableObject>(guid)?.name;
+            var bp = ResourcesLibrary.TryGetBlueprint<BlueprintScriptableObject>(guid);
+            string name = (bp as BlueprintUnitFact)?.Name;
+            if (string.IsNullOrEmpty(name)) name = bp?.name;
             return string.IsNullOrEmpty(name) ? guid.Substring(0, System.Math.Min(8, guid.Length)) + "\u2026" : name;
         }
 
