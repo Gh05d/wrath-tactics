@@ -31,10 +31,28 @@ namespace WrathTactics.Tests {
         }
 
         [Fact]
+        public void weapon_switch_is_blocked_through_the_move_slot() {
+            var slot = ActionSlots.Classify(ActionType.SwitchWeaponSet, null);
+            Assert.Equal(UnitCommand.CommandType.Move, slot);
+            Assert.True(InterruptProtection.Blocks(ActionType.SwitchWeaponSet, slot));
+        }
+
+        [Fact]
+        public void protection_starts_with_the_standard_command_of_a_flagged_rule() {
+            Assert.True(InterruptProtection.StartsWith(true, UnitCommand.CommandType.Standard, true));
+            Assert.False(InterruptProtection.StartsWith(false, UnitCommand.CommandType.Standard, true));
+            // No command in flight (inventory item, thrown flask): nothing to protect.
+            Assert.False(InterruptProtection.StartsWith(true, UnitCommand.CommandType.Standard, false));
+            Assert.False(InterruptProtection.StartsWith(true, UnitCommand.CommandType.Swift, true));
+            Assert.False(InterruptProtection.StartsWith(true, UnitCommand.CommandType.Move, true));
+            Assert.False(InterruptProtection.StartsWith(true, null, true));
+        }
+
+        [Fact]
         public void swift_free_and_standard_rules_are_not_blocked_here() {
             // Standard is held back by the tracker gate, Swift/Free cannot remove a Standard command.
             Assert.False(InterruptProtection.Blocks(ActionType.CastSpell, UnitCommand.CommandType.Swift));
-            Assert.False(InterruptProtection.Blocks(ActionType.SwitchWeaponSet, UnitCommand.CommandType.Free));
+            Assert.False(InterruptProtection.Blocks(ActionType.CastAbility, UnitCommand.CommandType.Free));
             Assert.False(InterruptProtection.Blocks(ActionType.CastSpell, UnitCommand.CommandType.Standard));
         }
 

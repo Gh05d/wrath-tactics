@@ -24,6 +24,15 @@ namespace WrathTactics.Engine {
         }
 
         /// <summary>
+        /// True when the rule that just executed must be protected for the rest of the same
+        /// tick. ActiveRuleTracker only feeds the protection from the next tick on, and a
+        /// toggle rule further down passes neither the slot budget nor the cross-slot check.
+        /// </summary>
+        internal static bool StartsWith(bool ruleFlag, UnitCommand.CommandType? slot, bool commandIssued) {
+            return ruleFlag && commandIssued && ActionSlots.IsGated(slot);
+        }
+
+        /// <summary>
         /// Rule kinds that would replace the protected Standard command without going
         /// through the Standard priority gate: Move commands and toggles.
         /// </summary>

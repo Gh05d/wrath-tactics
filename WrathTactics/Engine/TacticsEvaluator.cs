@@ -424,6 +424,10 @@ namespace WrathTactics.Engine {
                     if (issuedCmd != null && ActionSlots.IsGated(slot)) {
                         ActiveRuleTracker.Record(unit, source, entry.Id, issuedCmd, gameTimeSec);
                     }
+                    // Protect the fresh command from toggle rules further down in this tick.
+                    if (InterruptProtection.StartsWith(rule.Uninterruptible, slot, issuedCmd != null)) {
+                        tick.ProtectedBy = $"\"{rule.Name}\" ({source})";
+                    }
                     // The walk holds its priority from the tick it is issued in. Without this
                     // a lower Standard rule fired in the same tick and cancelled the fresh walk
                     // (paired slots); the hold above only started on the next tick, when the
