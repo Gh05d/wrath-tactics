@@ -238,6 +238,16 @@ namespace WrathTactics.Engine {
                     continue;
                 }
 
+                // Own switch still under way: let it finish and keep the paired slots for it.
+                // Must precede the cooldown check: at combat start a switch can stay pending for
+                // seconds (8.3 s measured), and the rule is on its own cooldown all that time.
+                if (rule.Action.Type == ActionType.SwitchWeaponSet
+                    && ActionValidator.SwitchInProgress(unit, rule.Action.WeaponSetIndex)) {
+                    if (tick.WalkHold == null) tick.WalkHold = $"Rule {i} \"{rule.Name}\" ({source})";
+                    Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): weapon switch in progress");
+                    continue;
+                }
+
                 // Check cooldown — key on entry.Id so linked copies cooldown independently
                 var cooldownKey = (unit.UniqueId, entry.Id);
                 float cooldownSec = rule.CooldownRounds * 6f;
@@ -289,14 +299,6 @@ namespace WrathTactics.Engine {
                 }
 
                 var slot = ActionSlots.Classify(rule.Action.Type, abilitySlot);
-
-                // Own switch still under way: let it finish and keep the paired slots for it.
-                if (rule.Action.Type == ActionType.SwitchWeaponSet
-                    && ActionValidator.SwitchInProgress(unit, rule.Action.WeaponSetIndex)) {
-                    if (tick.WalkHold == null) tick.WalkHold = $"Rule {i} \"{rule.Name}\" ({source})";
-                    Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): weapon switch in progress");
-                    continue;
-                }
 
                 // Priority gate: only Standard-slot rules participate in DAO-style
                 // preemption, because ActiveRuleTracker only ever records those.
