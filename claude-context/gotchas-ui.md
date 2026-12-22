@@ -25,7 +25,7 @@ Operative rules for `UI/` (TacticsPanel, RuleEditorWidget, ConditionRowWidget, P
 - **Popups are `Widgets.PaperPopup`** — dim + paper + inset content; callers attach outside-click to `OverlayButton` and their own Escape handler (`EscapeCloser` for transient pickers). The controller MonoBehaviour sits on `Popup`, so `transform.parent` is the overlay.
 - **`Widgets.HintCard` keeps a fixed `preferredHeight`** (`Theme.HintHeight` / `HintHeightShort`): a longer string clips silently — keep replacements no longer, or raise the height.
 - **Fixed pixel heights on text rows must multiply `UIHelpers.FontScale`** — take them from `Theme` (`RowHeight`, `HeaderHeight`, …), which already do; `LayoutElement.preferredHeight` does NOT auto-scale on its own.
-- **UI display labels for compound enum names**: `ConditionRowWidget.PropertyLabel` maps identifiers like `SpellDCMinusSave` → `"DC − Save"`. New compound `ConditionProperty` needs a `PropertyLabel` case. Use Unicode minus `−` (U+2212), not ASCII `-`.
+- **UI display labels for compound enum names**: `ConditionRowWidget.PropertyLabel` maps identifiers like `SpellDCMinusSave` → `"DC – Save"`. New compound `ConditionProperty` needs a `PropertyLabel` case. Use an en dash `–`; the main game font has no U+2212.
 - Equality conditions use inline `=`/`!=` operator dropdowns. Extend the operator pattern to new properties (HasBuff, HasCondition, CreatureType, Alignment) rather than adding a perpendicular Negate/NOT button.
 
 ## Pickers
@@ -40,3 +40,14 @@ Operative rules for `UI/` (TacticsPanel, RuleEditorWidget, ConditionRowWidget, P
 - **Rotated sprites: check the sprite's native direction, then remember Unity z rotation is counter-clockwise.** `icon_arrow.png` points LEFT; +90° turns it DOWN. v1.32.0 shipped up/down reorder arrows swapped (Nexus report 2026-10-17). Rotation lives once in `Widgets.ArrowUpRotation`; check the direction with an alpha dump of the PNG (PIL), not by looking at the 48 px thumbnail.
 
 - **`RuleEditorWidget` preset mode is the explicit `editsPreset` flag, never `unitId == null`** (1.35.1): the Global tab also passes `unitId = null`. Keyed on that, Global edits went to `Presets/` as stray "New Rule" preset files (never into the config), and its `onChanged` (`RefreshRuleList`) turned a build-time `PersistEdit` (spell picker adopting the empty-Guid "(none available)" placeholder) into an endless rebuild loop that hung the game on opening the Global tab. Never call `PersistEdit` from build code unless the value actually changes.
+
+## Collapsed cards, tooltips, input (2026-12-22, ported from Kingmaker Tactics)
+
+- **Cards start collapsed** and build only header + summary line; the editor is built on unfolding. State = `RuleEditorWidget.expandedRules`, by reference, session only, cleared in `TacticsPanel.ToggleCore`. Code that creates a rule for the player calls `MarkExpanded`.
+- **Summary text = `RuleSummary`** (pure, tested) for collapsed AND preset-linked cards. A new property/action with a special value format needs a case there. `Value2` is the count on `AllyCount`/`EnemyCount` and the ally on `AllyByName`, never a pin or an amount.
+- **Every dropdown enum value needs a help text** (`HelpKeys` → `help.*` in all 5 locales, format `text|example`); `LocalizationParityTests` fails otherwise. Attach with `TooltipTrigger.Attach` or `PopupSelector.WithHelp` / `WithFieldHelp`.
+- **The game font and its fallbacks lack ≤ ≥ ≠ ▾ ↥ ↳ ★** (`HasCharacter(c, true)` on the Deck): they render as nothing. Use `<=`, `>=`, `!=`; a test guards the locale files.
+- **Never rebuild the rule list from a field edit.** A text field reports `onEndEdit` on the mouse-down of the next click; the rebuild destroys the control under the cursor and swallows the click.
+- **Scroll views use `ClickSafeScrollRect`**, otherwise a click that slips more than 5 px becomes a list drag.
+- **`CameraInputBlock` stops edge scrolling and wheel zoom while the panel is open.** `CameraRig.AddLeft/…` add up in `m_ScrollOffset` and only `TickScroll` clears it, so the prefix that skips the tick has to zero it.
+- **Band texts share one outlined material** (`Widgets.ApplyBandOutline`). TMP's `outlineWidth` setter clones the material per label and `TextMeshProUGUI.OnDestroy` does not free it.

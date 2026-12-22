@@ -81,12 +81,12 @@ WrathTactics/
   Persistence/         # ConfigManager (per-save JSON), PresetManager, PackManager,
                        # ModSettingsManager, SafeConditionConverter
   UI/                  # TacticsPanel, RuleEditorWidget (+ partials .Action/.Cooldown/.Header/.Target),
-                       # ConditionRowWidget, PresetPanel, PackPanel, PackPalette, SaveAsPackOverlay,
+                       # ConditionRowWidget, RuleSummary (collapsed card text, pure), Tooltip, PresetPanel, PackPanel, PackPalette, SaveAsPackOverlay,
                        # BuffPickerOverlay, SpellPickerOverlay, SpellDropdownProvider,
                        # PortraitToggleBadge/PortraitToggleOverlay, UIHelpers,
                        # Theme (alle Farben/Maße) + ThemeProvider + Widgets (alle Controls) — SSoT, s. gotchas-ui.md
   Compatibility/       # BubbleBuffsCompat (Buff It 2 The Limit integration)
-  Localization/        # Strings + EnumLabels + 5 locale JSONs (en/de/fr/ru/zh)
+  Localization/        # Strings + EnumLabels + HelpKeys (tooltip texts) + 5 locale JSONs (en/de/fr/ru/zh)
   Logging/             # Category-based logging (Engine, Game, Persistence, UI)
 tools/extract_sprites.py  # (repo root) Owlcat-Sprites + 9-Slice-Borders aus sharedassets0.assets (UnityPy-venv)
 ```

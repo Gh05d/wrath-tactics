@@ -105,7 +105,7 @@ namespace WrathTactics.UI {
             var csf = content.AddComponent<ContentSizeFitter>();
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var scroll = scrollObj.AddComponent<ScrollRect>();
+            var scroll = scrollObj.AddComponent<ClickSafeScrollRect>();
             scroll.viewport = viewportRect;
             scroll.content = contentRect;
             scroll.horizontal = false;

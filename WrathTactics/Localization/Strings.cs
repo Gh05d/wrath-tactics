@@ -30,6 +30,9 @@ namespace WrathTactics.Localization {
             return key;
         }
 
+        // Unit tests: touching the game's settings there fails with varying engine exceptions.
+        internal static Locale? LocaleForTests;
+
         // Defense-in-depth: LocalizationManager.CurrentLocale dereferences
         // SettingsRoot.Game.Main.Localization, which is null until the game's settings
         // have loaded. Any i18n() call from a UMM-load-time path (Main.Load, Harmony
@@ -37,6 +40,7 @@ namespace WrathTactics.Localization {
         // is not yet safe — UI-time and combat-time callers see the real locale.
         public static Locale Current {
             get {
+                if (LocaleForTests.HasValue) return LocaleForTests.Value;
                 try { return LocalizationManager.CurrentLocale; }
                 catch (NullReferenceException) { return Locale.enGB; }
             }

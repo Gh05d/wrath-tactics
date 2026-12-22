@@ -51,7 +51,7 @@ namespace WrathTactics.UI {
                     }
                     RefreshSpellSelector((ActionType)idx);
                     PersistEdit();
-                });
+                }).WithHelp(i => HelpKeys.For((ActionType)i).i18n());
 
             // Spell/ability popup selector (right side)
             SetupSpellSelector(row);
@@ -67,7 +67,7 @@ namespace WrathTactics.UI {
                     (int)rule.Action.HealMode, idx => {
                         rule.Action.HealMode = (HealMode)idx;
                         PersistEdit();
-                    });
+                    }).WithFieldHelp("help.field.heal_mode");
 
                 // Energy pin: Auto (default) / Positive / Negative. None is a ClassifyHeal
                 // sentinel and intentionally omitted from the dropdown.
@@ -84,7 +84,7 @@ namespace WrathTactics.UI {
                 PopupSelector.CreateInRow(row, "HealEnergy", 0.14f, energyLabels, energyIdx, idx => {
                     rule.Action.HealEnergy = energyValues[idx];
                     PersistEdit();
-                });
+                }).WithFieldHelp("help.field.heal_energy");
 
                 // Source mask selector — 7 curated combinations (2^3 - "None" sentinel).
                 var sourceLabels = new List<string> {
@@ -105,7 +105,7 @@ namespace WrathTactics.UI {
                 PopupSelector.CreateInRow(row, "HealSources", 0.22f, sourceLabels, srcIdx, idx => {
                     rule.Action.HealSources = sourceValues[idx];
                     PersistEdit();
-                });
+                }).WithFieldHelp("help.field.heal_source");
                 return;
             }
 
@@ -184,7 +184,7 @@ namespace WrathTactics.UI {
                         ? (Kingmaker.UnitLogic.Abilities.Metamagic?)null
                         : EnumLabels.MetamagicValues[idx - 1];
                     PersistEdit();
-                });
+                }).WithFieldHelp("help.field.rod");
 
                 // Source mask dropdown — 7 curated combinations, same pattern as HealSources.
                 var sourceLabels = new List<string> {
@@ -205,7 +205,7 @@ namespace WrathTactics.UI {
                 PopupSelector.CreateInRow(row, "SpellSources", 0.22f, sourceLabels, srcIdx, idx => {
                     rule.Action.Sources = sourceValues[idx];
                     PersistEdit();
-                });
+                }).WithFieldHelp("help.field.spell_source");
             }
 
             // Hide if not applicable
@@ -232,7 +232,11 @@ namespace WrathTactics.UI {
                     if (e.Guid == rule.Action.AbilityId) { selected = e; found = true; break; }
                 }
             }
-            if (!found && entries.Count > 0) {
+            if (!found && !string.IsNullOrEmpty(rule.Action.AbilityId)) {
+                // Not on this character (preset editor, respec): show what is stored. The first
+                // list entry here claimed "Acrobatics" for a Rapid Shot rule.
+                selected = new SpellDropdownProvider.SpellEntry(DescribeAbility(rule.Action.AbilityId), rule.Action.AbilityId);
+            } else if (!found && entries.Count > 0) {
                 selected = entries[0];
                 // The "(none available)" placeholder has an empty Guid: adopting it changes
                 // nothing, and persisting it on every build re-triggered the rebuild forever.
@@ -292,12 +296,12 @@ namespace WrathTactics.UI {
             var row = Widgets.Row(parent, "ReservoirRow", Theme.RowHeight);
             var (arrowLbl, _) = UIHelpers.Create("ArrowLbl", row.transform);
             Widgets.InRow(arrowLbl, 0f, 0.10f);
-            Widgets.InkLabel(arrowLbl, "\u21B3", 18f, TextAlignmentOptions.MidlineRight, Theme.InkMuted);
+            Widgets.InkLabel(arrowLbl, "+", 16f, TextAlignmentOptions.MidlineRight, Theme.InkMuted);
             PopupSelector.CreateInRow(row, "Reservoir", 0.37f, EnumLabels.NamesFor<ReservoirBoost>(),
                 (int)rule.Action.Reservoir, idx => {
                     rule.Action.Reservoir = (ReservoirBoost)idx;
                     PersistEdit();
-                });
+                }).WithFieldHelp("help.field.reservoir");
         }
 
         // Fallback-chain rendering for CastSpell / CastAbility rules. Renders one row per fallback id
@@ -316,11 +320,13 @@ namespace WrathTactics.UI {
 
             var addRow = Widgets.Row(parent, "AddFallback", Theme.InlineRowHeight);
             addRow.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset((int)(Theme.BandPaddingX * 2), 0, 0, 0);
-            Widgets.InlineLink(addRow.transform, "AddFallbackLink", "button.add_fallback".i18n().TrimStart('+', ' '), () => {
+            string addFallback = "button.add_fallback".i18n().TrimStart('+', ' ');
+            var fallbackLink = Widgets.InlineLink(addRow.transform, "AddFallbackLink", addFallback, () => {
                 rule.Action.FallbackAbilityIds.Add("");
                 PersistEdit();
                 RebuildBody();
             }, Icon.Add);
+            TooltipTrigger.Attach(fallbackLink, addFallback, "help.field.fallback");
         }
 
         void BuildFallbackRow(Transform parent, int index) {
@@ -333,19 +339,19 @@ namespace WrathTactics.UI {
                     if (e.Guid == current) { selected = e; found = true; break; }
                 }
             }
-            if (!found && entries.Count > 0) {
+            if (!found && !string.IsNullOrEmpty(current)) {
+                selected = new SpellDropdownProvider.SpellEntry(DescribeAbility(current), current);
+            } else if (!found && entries.Count > 0) {
                 selected = entries[0];
-                if (string.IsNullOrEmpty(current)) {
-                    rule.Action.FallbackAbilityIds[index] = selected.Guid;
-                    PersistEdit();
-                }
+                rule.Action.FallbackAbilityIds[index] = selected.Guid;
+                PersistEdit();
             }
 
             var row = Widgets.Row(parent, $"Fallback_{index}", Theme.RowHeight);
 
             var (arrowLbl, _) = UIHelpers.Create("ArrowLbl", row.transform);
             Widgets.InRow(arrowLbl, 0f, 0.10f);
-            Widgets.InkLabel(arrowLbl, "\u21B3", 18f, TextAlignmentOptions.MidlineRight, Theme.InkMuted);
+            Widgets.InkLabel(arrowLbl, "summary.or".i18n(), 14f, TextAlignmentOptions.MidlineRight, Theme.InkMuted, italic: true);
 
             var btn = Widgets.BandDropdownShell(row.transform, "FallbackPick",
                 entries.Count > 0 ? selected.Name : "placeholder.none_available".i18n(),

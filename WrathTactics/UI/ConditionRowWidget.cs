@@ -79,7 +79,7 @@ namespace WrathTactics.UI {
                     ClearValue2OnResistAmountSwitch(oldSubject, oldProperty);
                     onChanged?.Invoke();
                     Rebuild();
-                });
+                }).WithHelp(i => HelpKeys.For((ConditionSubject)i).i18n());
 
             // Property popup selector (for non-count: 0.16→0.37; repositioned below for count)
             var props = GetPropertiesForSubject(condition.Subject);
@@ -95,7 +95,7 @@ namespace WrathTactics.UI {
                     ClearValue2OnResistAmountSwitch(condition.Subject, oldProperty);
                     onChanged?.Invoke();
                     Rebuild();
-                });
+                }).WithHelp(i => i >= 0 && i < props.Count ? HelpKeys.For(props[i]).i18n() : null);
 
             bool isCountSubject = condition.Subject == ConditionSubject.AllyCount
                 || condition.Subject == ConditionSubject.EnemyCount;

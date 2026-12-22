@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -6,7 +7,7 @@ using UnityEngine.UI;
 
 namespace WrathTactics.UI {
     public enum BandStyle { Mauve, Blue }
-    public enum Icon { Add, Delete, X, ArrowUp, ArrowDown, Chevron, Check }
+    public enum Icon { Add, Delete, X, ArrowUp, ArrowDown, Chevron, ChevronRight, Check }
     public enum Status { Ok, Warn, Error, Muted }
 
     /// <summary>
@@ -129,12 +130,29 @@ namespace WrathTactics.UI {
             return tmp;
         }
 
+        // One outlined material per font material, shared by all band texts. TMP's outlineWidth /
+        // outlineColor setters clone the material per label, and TextMeshProUGUI.OnDestroy never
+        // frees the clone (IL), so every list rebuild leaked one material per band text and each
+        // label was its own draw call.
+        static readonly Dictionary<Material, Material> bandOutlineMaterials = new Dictionary<Material, Material>();
+
+        static void ApplyBandOutline(TMP_Text tmp) {
+            var source = tmp.fontSharedMaterial;
+            if (source == null) return;
+            if (!bandOutlineMaterials.TryGetValue(source, out var outlined) || outlined == null) {
+                outlined = new Material(source) { name = source.name + " (band outline)" };
+                outlined.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.15f);
+                outlined.SetColor(ShaderUtilities.ID_OutlineColor, Theme.BandTextOutline);
+                bandOutlineMaterials[source] = outlined;
+            }
+            tmp.fontSharedMaterial = outlined;
+        }
+
         public static TextMeshProUGUI BandLabel(GameObject parent, string text, float fontSize,
             TextAlignmentOptions align = TextAlignmentOptions.MidlineLeft, bool italic = false) {
             var tmp = UIHelpers.AddLabel(parent, text, Mathf.Max(14f, fontSize), align, Theme.BandText);
             if (italic) tmp.fontStyle |= FontStyles.Italic;
-            tmp.outlineWidth = 0.15f;
-            tmp.outlineColor = Theme.BandTextOutline;
+            ApplyBandOutline(tmp);
             return tmp;
         }
 
@@ -214,7 +232,8 @@ namespace WrathTactics.UI {
                 case Icon.X: hover = ThemeProvider.IconXHover; return ThemeProvider.IconX;
                 case Icon.ArrowUp: hover = ThemeProvider.IconArrowHover; rotateUp = true; return ThemeProvider.IconArrow;
                 case Icon.ArrowDown: hover = ThemeProvider.IconArrowHover; rotateDown = true; return ThemeProvider.IconArrow;
-                case Icon.Chevron: return ThemeProvider.IconCheck;
+                case Icon.Chevron:
+                case Icon.ChevronRight: return ThemeProvider.IconCheck;
                 case Icon.Check: return ThemeProvider.IconCheckHover;
                 default: return null;
             }
@@ -227,6 +246,7 @@ namespace WrathTactics.UI {
                 case Icon.ArrowUp: return "▲";
                 case Icon.ArrowDown: return "▼";
                 case Icon.Chevron: return "▾";
+                case Icon.ChevronRight: return "▸";
                 case Icon.Check: return "✓";
                 default: return "?";
             }
@@ -275,6 +295,7 @@ namespace WrathTactics.UI {
                 img.preserveAspect = true;
                 img.raycastTarget = true;
                 img.color = tint ?? Color.white;
+                if (icon == Icon.ChevronRight) rect.localRotation = Quaternion.Euler(0, 0, 90f);   // sprite points down
                 if (up) rect.localRotation = Quaternion.Euler(0, 0, ArrowUpRotation);
                 if (down) rect.localRotation = Quaternion.Euler(0, 0, -ArrowUpRotation);
             } else {
@@ -370,10 +391,7 @@ namespace WrathTactics.UI {
             tmp.enableWordWrapping = false;
             tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.raycastTarget = true;
-            if (onBand) {
-                tmp.outlineWidth = 0.15f;
-                tmp.outlineColor = Theme.BandTextOutline;
-            }
+            if (onBand) ApplyBandOutline(tmp);
 
             // The nested HLG reported 0 width for the TMP child in the game's TMP build (every
             // link collapsed on the Deck), so the root's width is measured and pinned explicitly.

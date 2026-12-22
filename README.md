@@ -21,7 +21,7 @@ You set the rules once, the mod handles the rest while you focus on positioning 
 
 - **Priority-ordered rule list** per companion plus global rules
 - **Compound conditions** — AND within groups, OR between groups
-- **Rich condition subjects**: Self, Ally, AllyCount, a specific ally, Enemy, EnemyCount, Enemy sorted by threat / HP / AC / saves / HD / distance, Combat
+- **Rich condition subjects**: Self, Ally, Ally count, a specific ally, Enemy, Enemy count, Enemy sorted by threat / HP / AC / saves / HD / distance, Combat
 - **Properties**: HP%, AC, Fortitude/Reflex/Will saves, buffs, debuffs (Evil Eye variants, curses, etc.), game conditions (Paralyzed, Stunned, ...), creature type, spell slots, combat rounds, range, flanking, who is targeting whom — full list in the [Glossary](#glossary)
 - **Action types**: Cast Spell, Cast Ability, Use Item, Toggle Activatable, Attack, Heal (auto-picks best available heal across spells/scrolls/potions/wands), Throw Splash, Switch weapon set, Move to target, Move away from target, Do Nothing
 - **Target selectors**: Self, Ally with lowest HP, Enemy with highest AC / biggest threat / specific creature type, the specific entity that matched the condition, or a ground point for summons and AoE
@@ -51,9 +51,9 @@ You set the rules once, the mod handles the rest while you focus on positioning 
 
 | Rule | IF | THEN |
 |---|---|---|
-| 1. Emergency self-heal | Self.HpPercent < 30 | Heal on Self (mode: Strongest) |
-| 2. Revive dead allies | AllyCount `>= 1` with IsDead | Cast Spell → Breath of Life on condition target |
-| 3. Mass heal | AllyCount `>= 3` with HpPercent < 60 | Cast Spell → Mass Cure Light Wounds on Self |
+| 1. Emergency self-heal | Self: HP% < 30 | Heal on Self (mode: Strongest) |
+| 2. Revive dead allies | Ally count `>= 1` with Is dead | Cast Spell → Breath of Life on condition target |
+| 3. Mass heal | Ally count `>= 3` with HP% < 60 | Cast Spell → Mass Cure Light Wounds on Self |
 | 4. Keep Bless up | Self missing buff "Bless" | Cast Spell → Bless on Self |
 
 ### Rule Packs
@@ -144,33 +144,33 @@ Subjects like **Enemy Lowest HP**, **Enemy Lowest AC** or **Enemy Nearest** tell
 So a group of:
 
 ```
-Enemy Lowest HP  →  WithinRange (<= Long)
-Enemy Lowest AC  →  WithinRange (<= Long)
+Enemy Lowest HP  →  Within range (<= Long)
+Enemy Lowest AC  →  Within range (<= Long)
 ```
 
 resolves to **the lowest-HP enemy that is within Long range**. The "Lowest AC" row just repeats the range check — it does *not* also require that enemy to be the lowest-AC one. There is no way to demand "lowest HP and lowest AC at the same time"; pick the one that matters and express the other as a plain property (e.g. *Enemy Lowest HP* with *AC < 25*). And if you only want to hit the weakest enemy in range, you don't even need a condition — just set the action's **target** directly to *Enemy Lowest HP*.
 
-### DC − Save
+### DC – Save
 
 Takes the **save DC of the spell this rule will cast** (your live caster DC, with all buffs and feats) and subtracts the target's matching saving throw — Fortitude, Reflex or Will, whichever that spell uses:
 
 ```
-DC − Save = margin
+DC – Save = margin
 ```
 
-A **positive** margin means the enemy is *likely to fail* the save; negative means they'll probably make it. Use it to fire save-or-die / save-or-suck spells only at worthwhile targets, e.g. *cast Phantasmal Killer if Enemy DC − Save ≥ 0*. It only produces a value for spells that actually force a saving throw — spells with no save (Magic Missile) and non-save effects like Demoralize can't be measured this way.
+A **positive** margin means the enemy is *likely to fail* the save; negative means they'll probably make it. Use it to fire save-or-die / save-or-suck spells only at worthwhile targets, e.g. *cast Phantasmal Killer if Enemy DC – Save ≥ 0*. It only produces a value for spells that actually force a saving throw — spells with no save (Magic Missile) and non-save effects like Demoralize can't be measured this way.
 
 The margin also counts situational save bonuses the target carries against this spell: bonuses against the spell's descriptor (for example mind-affecting or fear), against its school, and against arcane or divine spells, plus any extra save DC your caster gets for that save type. Bonuses of the same non-stacking type count once, and only the part above what the save already includes. Bonuses tied to specific spells or ability types, and Mythic halving, are not counted.
 
-### Penetration − SR
+### Penetration – SR
 
 Takes your **penetration** for the spell this rule will cast — caster level plus Spell Penetration, Greater Spell Penetration and the mythic penetration bonus — and subtracts the target's **spell resistance**:
 
 ```
-Penetration − SR = margin
+Penetration – SR = margin
 ```
 
-The game succeeds against spell resistance when `d20 + penetration >= SR`, so a margin of **−9** is a 60 % chance, **−16** only 25 %, and **−1** or more is certain. Use it to keep a precious slot away from targets that would shrug the spell off, e.g. *cast Hold Monster if Enemy Penetration − SR ≥ −9*. Spells that never check spell resistance and targets without any spell resistance report **+99**, so the row never blocks them. A target that is immune to the spell reports **−99** and fails the row. Some niche penetration sources (class-bound spell lists, a few monster abilities) are not counted.
+The game succeeds against spell resistance when `d20 + penetration >= SR`, so a margin of **−9** is a 60 % chance, **−16** only 25 %, and **−1** or more is certain. Use it to keep a precious slot away from targets that would shrug the spell off, e.g. *cast Hold Monster if Enemy Penetration – SR ≥ −9*. Spells that never check spell resistance and targets without any spell resistance report **+99**, so the row never blocks them. A target that is immune to the spell reports **−99** and fails the row. Some niche penetration sources (class-bound spell lists, a few monster abilities) are not counted.
 
 ### Hit Margin (AB − AC)
 
@@ -184,7 +184,7 @@ A **positive** margin means you hit easily — it's how many points of slack you
 
 ### Range brackets
 
-**WithinRange** uses brackets, not raw meters: Melee (≤2 m), Cone (≤5 m), Short (≤10 m), Medium (≤20 m), Far (≤30 m), Long (≤40 m). Use **`<= Short`** for "within 10 m or closer" — `= Short` means *only* the 5–10 m band and excludes anything nearer. Note: Far (20–30 m) overlaps Long (20–40 m) — Long kept its original band so rules created before Far existed behave unchanged.
+**Within range** uses brackets, not raw meters: Melee (≤2 m), Cone (≤5 m), Short (≤10 m), Medium (≤20 m), Far (≤30 m), Long (≤40 m). Use **`<= Short`** for "within 10 m or closer" — `= Short` means *only* the 5–10 m band and excludes anything nearer. Note: Far (20–30 m) overlaps Long (20–40 m) — Long kept its original band so rules created before Far existed behave unchanged.
 
 ## Glossary
 
@@ -197,8 +197,8 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 - Each tick a companion may issue at most **one command per action slot** (standard, move, swift, free). So a cast from a higher rule and a swift action from a lower rule can both fire in one tick; two rules that need the same slot: the upper one wins.
 - While a standard-action command (cast, attack, item) is still running, lower rules wait; only rules *above* it may pre-empt it.
 - An attack the party AI started on its own does not hold a rule back as long as its first swing has not happened yet: a rule that fires cancels it, whatever its slot, and the AI attacks again once the rule's command has finished. Once the first swing is done, swift and free rules wait for the rest of the attack and fire right after it. An attack you ordered by hand still holds back swift and standard rules (move rules still override it).
-- **DoNothing** is the one hard stop: everything below it is ignored while its conditions hold.
-- In combat the lists are re-evaluated every ~3 s (configurable), out of combat every ~2 s — but out of combat only for rules carrying `Combat → IsInCombat → No`.
+- **Do nothing** is the one hard stop: everything below it is ignored while its conditions hold.
+- In combat the lists are re-evaluated every ~3 s (configurable), out of combat every ~2 s — but out of combat only for rules carrying `Combat → Is in combat → No`.
 - **Cooldown (rounds)**: after the rule fires, it stays quiet for that many 6-second rounds. `0` = may fire every tick.
 - **Once per combat**: in combat, the rule fires at most once per companion for each fight. The next combat arms it again. Out of combat the box has no effect, and the cooldown keeps applying as set.
 - **Enabled**: unticked rules are skipped entirely.
@@ -209,14 +209,14 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 |---|---|
 | **Self** | The companion this rule belongs to. |
 | **Ally** | *Any one* party member or pet other than Self. Several Ally rows in the same group must all be true for the **same** ally. |
-| **AllyCount** | Counts allies other than Self that satisfy the property; the count is compared with the number on the right (`>= 1`, `< 3`, …). |
+| **Ally count** | Counts party members and pets, Self included, that satisfy the property; the count is compared with the number on the right (`>= 1`, `< 3`, …). |
 | **Enemy** | *Any one* visible, living enemy currently in combat with the party. Several Enemy rows in a group must all be true for the **same** enemy. |
-| **EnemyCount** | Counts those enemies; `EnemyCount = 0` is a valid gate ("no enemy in combat"). |
+| **Enemy count** | Counts those enemies; `Enemy count = 0` is a valid gate ("no enemy in combat"). |
 | **Enemy: biggest / lowest threat** | Scans enemies in that order (threat ≈ attack bonus + expected damage per hit) and takes the first one that passes the row's property. Also decides which enemy **Condition target** points at. |
 | **Enemy: highest / lowest HP%, AC, Fort, Reflex, Will, HD** | Same as above, sorted by that stat. Only the *first* sorted subject in a group sets the order — a second one does not add a "must also be lowest X" test. |
 | **Enemy: nearest** | Same, sorted by distance to Self. |
 | **Specific ally** | One pinned companion or pet, picked by name. |
-| **Combat** | The fight as a whole: `IsInCombat` (Yes/No) and `CombatRounds` (6-second rounds since combat started). |
+| **Combat** | The fight as a whole: `Is in combat` (Yes/No) and `Combat rounds` (6-second rounds since combat started). |
 
 ### Properties (what is checked)
 
@@ -225,61 +225,61 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 | **HP%** | number | Current HP as a percentage of max HP. Downed units count as 0. |
 | **Current HP** | number | Current hit points, flat; temporary HP not included. |
 | **AC** | number | Current Armor Class with every active buff and debuff. |
-| **SaveFortitude / SaveReflex / SaveWill** | number | Current saving-throw bonus. |
-| **HitDice** | number | Hit dice (character level without mythic ranks). |
-| **HasBuff** | buff | The unit carries exactly that buff (picked from the buff list). `!=` means "is missing it". |
-| **HasCondition** | condition | The unit has that game condition (Paralyzed, Stunned, Frightened, Nauseated, Confused, Blinded, Prone, Entangled, Exhausted, Fatigued, Shaken, Sickened, Sleeping, Petrified, Slowed, Staggered, Dazed, Dazzled, Helpless, Cowering, Death's Door). |
+| **Fortitude save / Reflex save / Will save** | number | Current saving-throw bonus. |
+| **Hit dice** | number | Hit dice (character level without mythic ranks). |
+| **Has buff** | buff | The unit carries exactly that buff (picked from the buff list). `!=` means "is missing it". |
+| **Has condition** | condition | The unit has that game condition (Paralyzed, Stunned, Frightened, Nauseated, Confused, Blinded, Prone, Entangled, Exhausted, Fatigued, Shaken, Sickened, Sleeping, Petrified, Slowed, Staggered, Dazed, Dazzled, Helpless, Cowering, Death's Door). |
 | **Affected by** | Poison / Disease / Bleed | Any active effect of that kind, no matter which spell or monster caused it. |
 | **Immune to energy** | Fire / Cold / Electricity / Acid / Sonic | The unit is fully immune to that energy type. |
 | **Resists energy** | Fire / Cold / Electricity / Acid / Sonic | The unit currently has energy resistance above 0 against that type (Resist Energy, Protection from Energy, race, gear). A used-up Protection from Energy pool does not count, and immunity is not resistance: use **Immune to energy** for that. `!=` means "no resistance". On every subject except Ally count, Enemy count and a named ally an optional amount field next to the energy type compares the unit's highest resistance against that type with the operator (`>=` 20 on Fire matches a unit with Fire resistance 20 or more). Resistances from different sources do not add up; the highest one counts. Leave the amount empty for the plain "has resistance" check. On Ally count and Enemy count the number is the count threshold. |
-| **Immune to condition** | condition | The game will never give the unit that condition (same list as **HasCondition**), e.g. oozes cannot be knocked prone. `!=` means "can get it". An immune unit never counts as having the condition, so `HasCondition != Prone` alone keeps matching it — add `Immune to condition != Prone` to stop recasting Grease on it. |
-| **CreatureType** | type | Aberration, Animal, Construct, Dragon, Fey, Humanoid, Magical Beast, Monstrous Humanoid, Ooze, Outsider, Plant, Swarm, Undead, Vermin, Incorporeal. Uses the same type facts the game's own spells use; "Humanoid" means "none of the other types". |
+| **Immune to condition** | condition | The game will never give the unit that condition (same list as **Has condition**), e.g. oozes cannot be knocked prone. `!=` means "can get it". An immune unit never counts as having the condition, so `Has condition != Prone` alone keeps matching it — add `Immune to condition != Prone` to stop recasting Grease on it. |
+| **Creature type** | type | Aberration, Animal, Construct, Dragon, Fey, Humanoid, Magical Beast, Monstrous Humanoid, Ooze, Outsider, Plant, Swarm, Undead, Vermin, Incorporeal. Uses the same type facts the game's own spells use; "Humanoid" means "none of the other types". |
 | **Alignment** | Good / Evil / Lawful / Chaotic / Neutral | Alignment axis. "Neutral" = neither Good nor Evil (LN, N, CN). |
-| **HasClass** | class or group | The unit has at least one level in that class, or belongs to the group: Spellcaster (has any spellbook), Arcane, Divine, Martial (a class that is neither arcane nor divine). |
-| **IsDead** | Yes/No | Truly dead — needs Raise Dead / Breath of Life. A companion who is down but will get up after the fight does **not** count; use **Downed** for that. |
-| **Downed** | Yes/No | Down in combat but not finally dead: the portrait is red and the companion gets up after the fight. Unconscious units (Death's Door) do not count. Only possible while the difficulty option that lets fallen companions rise after combat is on; with it off they are truly dead at once, so use **IsDead**. Ally subjects only. |
-| **Is summon** | Yes/No | A summoned monster (Summon Monster, Animate Dead, …) of your party. Pets and companions are not summons. `AllyCount  Is summon = Yes  < 2` means "fewer than two of our summons are out". |
+| **Has class** | class or group | The unit has at least one level in that class, or belongs to the group: Spellcaster (has any spellbook), Arcane, Divine, Martial (a class that is neither arcane nor divine). |
+| **Is dead** | Yes/No | Truly dead — needs Raise Dead / Breath of Life. A companion who is down but will get up after the fight does **not** count; use **Downed** for that. |
+| **Downed** | Yes/No | Down in combat but not finally dead: the portrait is red and the companion gets up after the fight. Unconscious units (Death's Door) do not count. Only possible while the difficulty option that lets fallen companions rise after combat is on; with it off they are truly dead at once, so use **Is dead**. Ally subjects only. |
+| **Is summon** | Yes/No | A summoned monster (Summon Monster, Animate Dead, …) of your party. Pets and companions are not summons. `Ally count  Is summon = Yes  < 2` means "fewer than two of our summons are out". |
 | **Is pet** | Yes/No | Animal companion, Aivu, skeletal champion, eidolon, clone or similar. |
 | **Wields ranged weapon** | Yes/No | The unit's current weapon is a bow, crossbow, firearm, sling or thrown weapon. Re-checked every tick, so a weapon swap changes it. |
 | **Is flying** | Yes/No | The unit flies (winged and airborne creatures). Flyers ignore ground effects such as Grease without being immune to Prone, so pair it with **Immune to condition** for knock-down spells. |
 | **Is flanked** | Yes/No | The game's own flanking state: at least two enemies are engaging the unit in melee (and it has no "cannot be flanked" feature). This is about attackers, not about being surrounded geometrically. |
 | **Enemies adjacent** | number | How many living enemies in combat stand within 2 m of the unit (centre to centre, so a large creature next to the unit can count as 0 — use **Enemies in melee (engaged)** for "is this unit in melee"). |
-| **Enemies in melee (engaged)** | number | How many living enemies the game itself treats as in melee with the unit: enemies it threatens plus enemies threatening it, each counted once. Uses the game's own reach (creature size + weapon reach, line of sight), so large creatures and reach weapons count. Self / Ally / AllyCount only. |
+| **Enemies in melee (engaged)** | number | How many living enemies the game itself treats as in melee with the unit: enemies it threatens plus enemies threatening it, each counted once. Uses the game's own reach (creature size + weapon reach, line of sight), so large creatures and reach weapons count. Self / Ally / Ally count only. |
 | **Ability damage** | Yes/No | One of the six ability scores carries temporary damage (what Lesser Restoration cures). Drain is not counted. |
 | **Negative levels** | Yes/No | The unit has negative levels (energy drain), temporary or permanent. |
-| **SpellSlotsAtLevel** | spell level (+ optional count) | The unit still has at least one unused spell slot of exactly that level (any spellbook). Fill in the *Min. count* field to compare the number of free slots with the operator instead, e.g. `>= 2` keeps the last slot in reserve. |
-| **SpellSlotsAboveLevel** | spell level (+ optional count) | At least one unused slot of that level *or higher*; with *Min. count*, the number of such slots is compared with the operator. |
+| **Spell slots at level** | spell level (+ optional count) | The unit still has at least one unused spell slot of exactly that level (any spellbook). Fill in the *Min. count* field to compare the number of free slots with the operator instead, e.g. `>= 2` keeps the last slot in reserve. |
+| **Spell slots from level** | spell level (+ optional count) | At least one unused slot of that level *or higher*; with *Min. count*, the number of such slots is compared with the operator. |
 | **Resource** | resource GUID (+ optional amount) | The unit has at least one use left of that class resource (Ki, Lay on Hands, Arcane Reservoir, …). Fill in the *Amount* field to compare the remaining uses with the operator instead, e.g. `>= 2`. An empty or unusable amount keeps "at least one use left". A GUID the game does not know never matches. Self only. |
-| **WithinRange** | bracket | Distance between Self and the checked unit — see [Range brackets](#range-brackets). Self → WithinRange is meaningless (always 0 m). |
-| **DC − Save** | number | Save DC of the spell this rule will cast minus the target's matching save, including its situational save bonuses against that spell (descriptor, school, arcane/divine) — see [DC − Save](#dc--save). Enemy subjects only. |
-| **Penetration − SR** | number | Caster level plus penetration bonuses of the spell this rule will cast minus the target's spell resistance — see [Penetration − SR](#penetration--sr). No resistance → +99, immune → −99. Enemy subjects only. |
-| **Hit margin (AB − AC)** | number | An ally's attack bonus against that enemy minus the enemy's AC — see [Hit Margin](#hit-margin-ab--ac). Enemy subjects only. |
-| **HD − PartyMax** | number | Enemy hit dice minus the party's highest character + mythic level. Positive = the enemy outlevels you. Enemy subjects only. |
+| **Within range** | bracket | Distance between Self and the checked unit — see [Range brackets](#range-brackets). Self → Within range is meaningless (always 0 m). |
+| **DC – Save** | number | Save DC of the spell this rule will cast minus the target's matching save, including its situational save bonuses against that spell (descriptor, school, arcane/divine) — see [DC – Save](#dc--save). Enemy subjects only. |
+| **Penetration – SR** | number | Caster level plus penetration bonuses of the spell this rule will cast minus the target's spell resistance — see [Penetration – SR](#penetration--sr). No resistance → +99, immune → −99. Enemy subjects only. |
+| **Hit margin (AB – AC)** | number | An ally's attack bonus against that enemy minus the enemy's AC — see [Hit Margin](#hit-margin-ab--ac). Enemy subjects only. |
+| **HD – PartyMax** | number | Enemy hit dice minus the party's highest character + mythic level. Positive = the enemy outlevels you. Enemy subjects only. |
 | **Targeting me** | Yes/No | This enemy's current attack or spell is aimed at Self. Enemy subjects only. |
 | **Targeting ally** | Yes/No | This enemy is aiming at a party member (optionally one pinned companion). Enemy subjects only. |
 | **Targeted by ally** | Yes/No | A party member (optionally a pinned one) is attacking this enemy. Enemy subjects only. |
 | **Targeted by enemy** | Yes/No | Some enemy is attacking this ally. Ally subjects only. |
 | **Cast on it by ally** | ability (+ optional ally) | A party member is casting a spell or ability at this unit right now, including a cast waiting in that companion's queue. Leave the picker on *any spell or ability* to match every cast, or pick one spell to match only that one (a variant also matches its parent spell). Without a pinned ally the rule owner's own cast is ignored, so a rule can ask "is a companion already healing this ally?". Weapon attacks never count, and neither do swift-action casts (such as Quickened spells) or casts aimed at a point on the ground. `!=` means "nobody is casting it on this unit". Ally and Enemy subjects. |
-| **IsInCombat** | Yes/No | Whether the party is in combat. Subject Combat only — see [Out-of-combat rules](#out-of-combat-rules). |
-| **CombatRounds** | number | 6-second rounds elapsed since the current fight began. Subject Combat only. |
+| **Is in combat** | Yes/No | Whether the party is in combat. Subject Combat only — see [Out-of-combat rules](#out-of-combat-rules). |
+| **Combat rounds** | number | 6-second rounds elapsed since the current fight began. Subject Combat only. |
 
-**Operators:** `<`, `>`, `<=`, `>=`, `=`, `!=`. Yes/No properties only use `=` and `!=`. For **WithinRange** the operator compares *brackets*, not meters: `<= Short` = within 10 m, `< Short` = within 5 m, `= Short` = the 5–10 m band only.
+**Operators:** `<`, `>`, `<=`, `>=`, `=`, `!=`. Yes/No properties only use `=` and `!=`. For **Within range** the operator compares *brackets*, not meters: `<= Short` = within 10 m, `< Short` = within 5 m, `= Short` = the 5–10 m band only.
 
 ### Actions (what the companion does)
 
 | Action | Meaning |
 |---|---|
-| **CastSpell** | Casts the chosen spell. *Sources* chooses where it may come from: spellbook (also wands in quickslots), scrolls, potions. Optional fallbacks are tried in order when the first spell is unavailable. Optional metamagic rod and Arcane Reservoir boost. |
-| **CastAbility** | Uses a class or racial ability that is not a spell (Lay on Hands, Kinetic Blast, Evil Eye, …). |
-| **UseItem** | Uses a specific usable item: an equipped wand/scroll/trinket first, otherwise from the shared inventory (potion, then scroll, then wand, then rods and other devices). |
-| **ToggleActivatable** | Switches a toggle ability (Power Attack, Fighting Defensively, stances, Smite …) **On** or **Off**. Fires only when the toggle is not already in that state. |
-| **AttackTarget** | Makes a normal weapon attack on the target. |
+| **Cast spell** | Casts the chosen spell. *Sources* chooses where it may come from: spellbook (also wands in quickslots), scrolls, potions. Optional fallbacks are tried in order when the first spell is unavailable. Optional metamagic rod and Arcane Reservoir boost. |
+| **Use ability** | Uses a class or racial ability that is not a spell (Lay on Hands, Kinetic Blast, Evil Eye, …). |
+| **Use item** | Uses a specific usable item: an equipped wand/scroll/trinket first, otherwise from the shared inventory (potion, then scroll, then wand, then rods and other devices). |
+| **Toggle ability** | Switches a toggle ability (Power Attack, Fighting Defensively, stances, Smite …) **On** or **Off**. Fires only when the toggle is not already in that state. |
+| **Attack target** | Makes a normal weapon attack on the target. |
 | **Heal** | Picks a heal automatically. *Mode* Strongest/Any = highest-ranked (spellbook spell by level > class feature > scroll > potion), Weakest = lowest-ranked. *Sources* can exclude scrolls or potions. *Energy* Auto heals living with Cure and undead with Inflict; Positive/Negative force one. Scrolls that would need a risky Use Magic Device check are only used as a last resort. |
-| **ThrowSplash** | Throws a splash weapon (Alchemist's Fire, Acid Flask, Holy Water …). Any = first in inventory, Strongest = highest damage, Cheapest = lowest value. |
+| **Throw splash weapon** | Throws a splash weapon (Alchemist's Fire, Acid Flask, Holy Water …). Any = first in inventory, Strongest = highest damage, Cheapest = lowest value. |
 | **Switch weapon set** | Switches to weapon set 1–4. |
 | **Move to target** | Walks toward the target until within the chosen bracket ("stop within Melee / Cone / Short …"). Re-checked every tick, so a moving target is followed. Does nothing when already within that distance — which is why **Target: Self** never moves. While the walk is running, lower rules that would need the move or standard action are held back. |
 | **Move away from target** | Walks away from the target until farther than the chosen bracket ("until beyond Short" = more than 10 m). Tries straight away first, then sideways and diagonal directions, and takes the reachable point that gains the most distance — a wall behind the unit yields a sideways escape; a cornered unit stays put. **Target: Self** means "away from the enemies around me" (those within 10 m, else the nearest). Re-checked every tick, so a pursuing enemy triggers the next step, and lower move/standard rules are held while the walk runs, same as Move to target. Pair it with a condition such as `Self → Is flanked → Yes` or `Self → Enemies adjacent → >= 2`. |
-| **DoNothing** | Issues no command and stops every rule below it for this tick. Use it as a blocker, e.g. "if Self HP% < 20 do nothing" above a charge rule. |
+| **Do nothing** | Issues no command and stops every rule below it for this tick. Use it as a blocker, e.g. "if Self HP% < 20 do nothing" above a charge rule. |
 
 ### Targets (whom the action is aimed at)
 

@@ -101,6 +101,11 @@ namespace WrathTactics.UI {
         public static float HintHeightShort     => 40f * S;
         public static float StatusHeight        => 24f * S;
         public static float SectionLabelHeight  => 20f * S;
+        public static float TooltipWidth        => 400f * S;
+        public static float TooltipPaddingX     => 26f * S;
+        public static float TooltipPaddingY     => 20f * S;
+        /// <summary>Keeps the sheet clear of the cursor arrow.</summary>
+        public static float TooltipCursorGap    => 20f * S;
         public static float PackChipWidth       => 150f * S;
         public static float ScrollbarWidth      => 12f * S;
         /// <summary>"or" label between the OR-divider lines — wide enough for "ODER" / "ИЛИ" at scale 2.</summary>

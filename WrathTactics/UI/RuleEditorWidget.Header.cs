@@ -19,12 +19,21 @@ namespace WrathTactics.UI {
             Color? tint = pack != null ? Theme.PackBandTint(pack.ColorIndex) : (Color?)null;
             var header = Widgets.BandRow(parent, "Header", style, Theme.HeaderHeight, tint);
 
-            // [dot] [N. name (flex)] [origin] [copy] [export] [preset?] [^] [v] [delete]
+            // [chevron] [dot] [N. name (flex)] [origin] [copy] [export] [preset?] [^] [v] [delete]
+            if (isLinked) {
+                // Nothing to unfold (the body lives in the preset); keeps the dots in one column.
+                var (gap, _g) = UIHelpers.Create("NoFold", header.transform);
+                Widgets.InRow(gap, Theme.IconMedium, 0f);
+            } else {
+                Widgets.IconButton(header.transform, "Fold", IsCollapsed ? Icon.ChevronRight : Icon.Chevron,
+                    Theme.IconMedium, () => SetCollapsed(!IsCollapsed), Theme.Ink);
+            }
             enabledDot = Widgets.ToggleDot(header.transform, "EnableBtn", rule.Enabled, () => {
                 rule.Enabled = !rule.Enabled;
                 Widgets.SetToggleDot(enabledDot, rule.Enabled);
                 PersistEdit();
             });
+            TooltipTrigger.Attach(enabledDot, () => rule.Enabled ? "button.on".i18n() : "button.off".i18n(), () => "help.button.enable".i18n());
 
             string displayName = isLinked
                 ? string.Format("linked.name_format".i18n(), linkedPreset.Name)
@@ -49,16 +58,23 @@ namespace WrathTactics.UI {
                 Widgets.BandLabel(o, origin, 13f, TextAlignmentOptions.MidlineRight, italic: true);
             }
 
-            Widgets.InlineLink(header.transform, "Copy", "button.copy".i18n(), () => CloneRule(), onBand: true, fontSize: 13f);
+            var copyLink = Widgets.InlineLink(header.transform, "Copy", "button.copy".i18n(), () => CloneRule(), onBand: true, fontSize: 13f);
+            TooltipTrigger.Attach(copyLink, "button.copy".i18n(), "help.button.copy");
             // Export (clipboard) — wraps the resolved rule in a 1-element JSON array
-            Widgets.InlineLink(header.transform, "Export", "button.export".i18n(), () => ExportRuleToClipboard(), onBand: true, fontSize: 13f);
+            var exportLink = Widgets.InlineLink(header.transform, "Export", "button.export".i18n(), () => ExportRuleToClipboard(), onBand: true, fontSize: 13f);
+            TooltipTrigger.Attach(exportLink, "button.export".i18n(), "help.button.export");
             // Promote to preset — only for unlinked character rules
             bool canPromote = !isLinked && !string.IsNullOrEmpty(unitId);
-            if (canPromote)
-                Widgets.InlineLink(header.transform, "Promote", "button.promote_to_preset".i18n(), () => PromoteToPreset(), onBand: true, fontSize: 13f);
+            if (canPromote) {
+                var promoteLink = Widgets.InlineLink(header.transform, "Promote", "button.promote_to_preset".i18n(), () => PromoteToPreset(), onBand: true, fontSize: 13f);
+                TooltipTrigger.Attach(promoteLink, "button.promote_to_preset".i18n(), "help.button.promote");
+            }
 
-            Widgets.IconButton(header.transform, "Up", Icon.ArrowUp, Theme.IconSmall, () => MoveRule(-1), Theme.Ink);
-            Widgets.IconButton(header.transform, "Down", Icon.ArrowDown, Theme.IconSmall, () => MoveRule(1), Theme.Ink);
+            // IconMedium: the 21 px arrows were hard to hit with the Deck trackpad (2026-10-06).
+            var upBtn = Widgets.IconButton(header.transform, "Up", Icon.ArrowUp, Theme.IconMedium, () => MoveRule(-1), Theme.Ink);
+            TooltipTrigger.Attach(upBtn, null, "help.button.move");
+            var downBtn = Widgets.IconButton(header.transform, "Down", Icon.ArrowDown, Theme.IconMedium, () => MoveRule(1), Theme.Ink);
+            TooltipTrigger.Attach(downBtn, null, "help.button.move");
             Widgets.IconButton(header.transform, "Del", Icon.Delete, Theme.IconMedium, () => DeleteRule());
         }
 
@@ -77,30 +93,53 @@ namespace WrathTactics.UI {
             return abilityKey.Substring(0, System.Math.Min(8, abilityKey.Length)) + "\u2026";
         }
 
-        void RenderLinkedSummary(Transform parent, TacticsRule preset) {
-            int condCount = 0;
-            if (preset.ConditionGroups != null) {
-                foreach (var g in preset.ConditionGroups)
-                    if (g?.Conditions != null) condCount += g.Conditions.Count;
-            }
-            string abilityName = DescribeAbility(preset.Action.AbilityId);
-            string abilityInfo = abilityName.Length == 0 ? "" : $" ({abilityName})";
-            string condCountText = string.Format("linked.summary.condition_count".i18n(), condCount);
-            string summary = string.Format("linked.summary".i18n(),
-                condCountText, EnumLabels.For(preset.Action.Type), abilityInfo, EnumLabels.For(preset.Target.Type));
+        // Buffs are unit facts; resources and nameless blueprints fall back to the internal name.
+        static string DescribeBlueprint(string guid) {
+            if (string.IsNullOrEmpty(guid)) return "?";
+            string name = ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(guid)?.Name;
+            if (string.IsNullOrEmpty(name)) name = ResourcesLibrary.TryGetBlueprint<BlueprintScriptableObject>(guid)?.name;
+            return string.IsNullOrEmpty(name) ? guid.Substring(0, System.Math.Min(8, guid.Length)) + "\u2026" : name;
+        }
 
-            // One ink line: summary on the left, "Unlink & edit" link on the right.
-            var row = Widgets.Row(parent, "LinkedSummary", Theme.CollapsedBodyHeight);
+        static readonly RuleSummary.Names summaryNames = new RuleSummary.Names {
+            Ability = DescribeAbility,
+            Blueprint = DescribeBlueprint,
+            Unit = id => Engine.AllyProvider.Resolve(id)?.CharacterName ?? "?",
+            Class = Engine.ClassProvider.GetLabel,
+        };
+
+        const int SummaryConditions = 2;
+
+        // One ink line under the header of collapsed and preset-linked cards.
+        void RenderSummary(Transform parent, TacticsRule source, bool isLinked) {
+            string muted = "<color=#" + ColorUtility.ToHtmlStringRGB(Theme.InkMuted) + ">";
+            string text = RuleSummary.Describe(source, summaryNames, SummaryConditions, w => muted + w + "</color>");
+
+            var row = Widgets.Row(parent, "Summary", Theme.CollapsedBodyHeight);
             row.GetComponent<HorizontalLayoutGroup>().padding =
                 new RectOffset((int)Theme.BandPaddingX, (int)Theme.BandPaddingX, 2, 2);
-            var (sumObj, _s) = UIHelpers.Create("Summary", row.transform);
+            var (sumObj, _s) = UIHelpers.Create("SummaryText", row.transform);
             Widgets.InRow(sumObj, 200f, 1f);
-            Widgets.InkLabel(sumObj, summary, 13f, TextAlignmentOptions.MidlineLeft, Theme.InkLabel);
-            Widgets.InlineLink(row.transform, "UnlinkBtn", "button.unlink_edit".i18n(), () => {
+            var label = Widgets.InkLabel(sumObj, text, 14f, TextAlignmentOptions.MidlineLeft, Theme.Ink);
+            label.raycastTarget = true;   // tooltip and click target
+            if (RuleSummary.ConditionCount(source) > SummaryConditions)
+                TooltipTrigger.Attach(sumObj, () => source.Name,
+                    () => RuleSummary.Describe(source, summaryNames, int.MaxValue).Replace('|', '/'));
+
+            if (!isLinked) {
+                var open = sumObj.AddComponent<Button>();
+                open.targetGraphic = label;
+                open.transition = Selectable.Transition.None;
+                open.onClick.AddListener(() => SetCollapsed(false));
+                return;
+            }
+            var unlink = Widgets.InlineLink(row.transform, "UnlinkBtn", "button.unlink_edit".i18n(), () => {
                 Engine.PresetRegistry.BreakLink(rule);
+                MarkExpanded(rule);
                 PersistEdit();
                 RebuildBody();
             });
+            TooltipTrigger.Attach(unlink, "button.unlink_edit".i18n(), "help.button.unlink");
         }
     }
 }
