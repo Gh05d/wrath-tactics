@@ -58,6 +58,7 @@
   "target.filter.ally": "Verbündeter:",
   "ally.picker.any": "(Beliebiger Verbündeter)",
 
+  "cooldown.uninterruptible": "Nicht unterbrechbar (keine andere Regel darf abbrechen)",
   "cooldown.label": "Abklingzeit (Runden):",
   "cooldown.once_per_combat": "Einmal pro Kampf",
 
@@ -471,5 +472,6 @@
   "help.action.MoveAwayFromTarget": "Geht vom Ziel weg, bis es weiter entfernt ist als der gewählte Abstand.",
   "help.target.condition_target_ally": "Der Verbündete, der die Bedingungen oben erfüllt hat, auch wenn zusätzlich ein Gegner passte. Ohne solchen Verbündeten wird die Regel übersprungen.",
   "help.field.once_per_combat": "Die Regel löst in jedem Kampf höchstens einmal aus, egal was bei der Abklingzeit steht.",
+  "help.field.uninterruptible": "Solange Zauber, Angriff oder Gegenstand dieser Regel wartet oder läuft, darf keine andere Regel abbrechen, auch keine weiter oben. Der Schutz endet spätestens nach 18 Sekunden.",
   "help.field.reservoir": "Gibt vor dem Zauber einen Punkt des Arkanen Reservoirs aus, für eine höhere Zauberstufe oder einen höheren SG."
 }

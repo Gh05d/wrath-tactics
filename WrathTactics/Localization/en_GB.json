@@ -58,6 +58,7 @@
   "target.filter.ally": "Ally:",
   "ally.picker.any": "(Any ally)",
 
+  "cooldown.uninterruptible": "Uninterruptible (no other rule may cancel it)",
   "cooldown.label": "Cooldown (rounds):",
   "cooldown.once_per_combat": "Once per combat",
 
@@ -471,5 +472,6 @@
   "help.action.MoveAwayFromTarget": "Walks away from the target until it is farther away than the chosen distance.",
   "help.target.condition_target_ally": "The ally that met the conditions above, even if an enemy met some too. Without such an ally, the rule is skipped.",
   "help.field.once_per_combat": "The rule fires at most once in each fight, no matter what the cooldown says.",
+  "help.field.uninterruptible": "While this rule's spell, attack or item is waiting or running, no other rule may cancel it, not even one higher up. The protection ends after 18 seconds at the latest.",
   "help.field.reservoir": "Spends one point of the Arcane Reservoir before the spell, for a higher caster level or a higher DC."
 }

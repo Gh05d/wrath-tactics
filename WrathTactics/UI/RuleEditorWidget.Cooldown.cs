@@ -29,6 +29,11 @@ namespace WrathTactics.UI {
                 PersistEdit();
             });
             TooltipTrigger.Attach(once, "cooldown.once_per_combat".i18n(), "help.field.once_per_combat");
+            var uninterruptible = Widgets.Checkbox(parent, "Uninterruptible", "cooldown.uninterruptible".i18n(), rule.Uninterruptible, v => {
+                rule.Uninterruptible = v;
+                PersistEdit();
+            });
+            TooltipTrigger.Attach(uninterruptible, "cooldown.uninterruptible".i18n(), "help.field.uninterruptible");
         }
     }
 }
