@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Kingmaker.Blueprints.Classes.Spells;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
 using WrathTactics.Models;
 
 namespace WrathTactics.Engine {
@@ -75,6 +79,39 @@ namespace WrathTactics.Engine {
             var key = filter.Substring(Prefix.Length);
             if (key != "Healing" && key != "Control" && key != "Damage") return false;
             return Enum.TryParse(key, false, out group);
+        }
+
+        /// <summary>
+        /// Groups of a cast at <paramref name="victim"/>. A real variant (Command: Halt) also counts
+        /// with its parent's groups. A spontaneous conversion does not: its ConvertedFrom is the
+        /// unrelated prepared spell that was given up (Hold Person turned into a Cure).
+        /// </summary>
+        public static AbilityGroup ClassifyCast(AbilityData ability, UnitEntityData victim) {
+            var blueprint = ability?.Blueprint;
+            if (blueprint == null) return AbilityGroup.None;
+            var groups = Classify(blueprint);
+            var source = ability.ConvertedFrom?.Blueprint;
+            if (IsVariantOf(blueprint, source)) groups |= Classify(source);
+            // Inflict/Harm heal a unit with negative energy affinity; the affinity lookup walks
+            // features, so it only runs for those spells.
+            if ((groups & AbilityGroup.Healing) == 0
+                && ActionValidator.ClassifyHeal(blueprint) == HealEnergyType.Negative
+                && ActionValidator.IsNegativeEnergyAffine(victim)) {
+                groups |= AbilityGroup.Healing;
+            }
+            return groups;
+        }
+
+        // Asks the source's variant list, not blueprint.Parent: 164 of the game's 837 variants
+        // have no Parent or a different one.
+        static bool IsVariantOf(BlueprintAbility blueprint, BlueprintAbility source) {
+            if (source == null) return false;
+            var variants = source.ComponentsArray?.OfType<AbilityVariants>().FirstOrDefault();
+            if (variants == null) return false;
+            foreach (var variant in variants.Variants) {
+                if (variant == blueprint) return true;
+            }
+            return false;
         }
 
         /// <summary>

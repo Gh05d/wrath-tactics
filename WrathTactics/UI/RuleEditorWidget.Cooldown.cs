@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using WrathTactics.Engine;
 using WrathTactics.Localization;
 
 namespace WrathTactics.UI {
@@ -29,6 +30,8 @@ namespace WrathTactics.UI {
                 PersistEdit();
             });
             TooltipTrigger.Attach(once, "cooldown.once_per_combat".i18n(), "help.field.once_per_combat");
+            // No effect on action types that never issue a Standard command, so not offered there.
+            if (!InterruptProtection.AppliesTo(rule.Action.Type)) return;
             var uninterruptible = Widgets.Checkbox(parent, "Uninterruptible", "cooldown.uninterruptible".i18n(), rule.Uninterruptible, v => {
                 rule.Uninterruptible = v;
                 PersistEdit();

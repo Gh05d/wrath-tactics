@@ -34,10 +34,30 @@ namespace WrathTactics.Engine {
 
         /// <summary>
         /// Rule kinds that would replace the protected Standard command without going
-        /// through the Standard priority gate: Move commands and toggles.
+        /// through the Standard priority gate: Move commands and switching a toggle on, which
+        /// may start a UnitActivateAbility. Switching one off issues no command
+        /// (IL: ActivatableAbility.OnDidTurnOff).
         /// </summary>
-        internal static bool Blocks(ActionType type, UnitCommand.CommandType? slot) {
-            return type == ActionType.ToggleActivatable || slot == UnitCommand.CommandType.Move;
+        internal static bool Blocks(ActionType type, UnitCommand.CommandType? slot, ToggleMode toggleMode) {
+            return (type == ActionType.ToggleActivatable && toggleMode == ToggleMode.On)
+                || slot == UnitCommand.CommandType.Move;
+        }
+
+        /// <summary>
+        /// Exclusive priority limit for a Standard-slot rule: 0 (every rule waits) while a
+        /// command is protected. DoNothing only claims Standard for bookkeeping and cancels
+        /// nothing, so it keeps the normal limit and still stops the rules below it.
+        /// </summary>
+        internal static int GateLimit(ActionType type, int normalLimit, bool isProtected) {
+            return isProtected && type != ActionType.DoNothing ? 0 : normalLimit;
+        }
+
+        /// <summary>
+        /// Action types that can issue a Standard command worth protecting; the rule editor
+        /// shows the checkbox only for these.
+        /// </summary>
+        internal static bool AppliesTo(ActionType type) {
+            return ActionSlots.IssuesAnimatedCommand(type);
         }
     }
 }

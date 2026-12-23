@@ -472,6 +472,6 @@
   "help.action.MoveAwayFromTarget": "S'éloigne de la cible jusqu'à dépasser la distance choisie.",
   "help.target.condition_target_ally": "L'allié qui a rempli les conditions ci-dessus, même si un ennemi en a aussi rempli. Sans un tel allié, la règle est ignorée.",
   "help.field.once_per_combat": "La règle se déclenche au plus une fois par combat, quel que soit le délai.",
-  "help.field.uninterruptible": "Tant que le sort, l'attaque ou l'objet de cette règle est en attente ou en cours, aucune autre règle ne peut l'annuler, même placée plus haut. La protection cesse au plus tard après 18 secondes.",
+  "help.field.uninterruptible": "Tant que le sort, l'attaque ou l'objet de cette règle est en attente ou en cours, aucune autre règle ne peut l'annuler, même placée plus haut. Sans effet sur les actions rapides ou de mouvement. La protection cesse au plus tard après 18 secondes.",
   "help.field.reservoir": "Dépense un point du réservoir arcanique avant le sort, pour un niveau de lanceur ou un DD plus élevé."
 }

@@ -360,7 +360,7 @@ namespace WrathTactics.Engine {
 
         static bool MatchesNegativeKeyword(string n) {
             return n.Contains("inflict")
-                || n.Contains("harm")
+                || n.Replace("charm", "").Contains("harm")   // Harm, but not Charm Person
                 || n.Contains("channel negative")
                 // German display names
                 || n.Contains("wunden zufügen")

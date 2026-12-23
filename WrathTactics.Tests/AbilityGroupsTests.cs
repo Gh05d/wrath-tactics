@@ -144,6 +144,8 @@ namespace WrathTactics.Tests {
         [InlineData("", "Wunden heilen", HealEnergyType.Positive)]
         [InlineData("InflictLightWounds", "", HealEnergyType.Negative)]
         [InlineData("Fireball", "Feuerball", HealEnergyType.None)]
+        [InlineData("HarmCast", "Harm", HealEnergyType.Negative)]
+        [InlineData("CharmPerson", "Charm Person", HealEnergyType.None)]
         [InlineData(null, null, HealEnergyType.None)]
         public void ClassifyHealByName_uses_both_names(string internalName, string displayName, HealEnergyType expected) {
             Assert.Equal(expected, ActionValidator.ClassifyHealByName(internalName, displayName));

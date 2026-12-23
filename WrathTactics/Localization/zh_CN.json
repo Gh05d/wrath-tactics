@@ -472,6 +472,6 @@
   "help.action.MoveAwayFromTarget": "远离目标, 直到距离超过所选范围。",
   "help.target.condition_target_ally": "满足上方条件的盟友, 即使也有敌人满足。若没有这样的盟友, 则跳过此规则。",
   "help.field.once_per_combat": "无论冷却设置如何, 此规则每场战斗最多触发一次。",
-  "help.field.uninterruptible": "此规则的法术、攻击或物品在等待或执行期间, 其他规则都不能取消它, 位置更靠上的规则也不行。保护最多持续 18 秒。",
+  "help.field.uninterruptible": "此规则的法术、攻击或物品在等待或执行期间, 其他规则都不能取消它, 位置更靠上的规则也不行。对迅捷动作和移动动作无效。保护最多持续 18 秒。",
   "help.field.reservoir": "施法前消耗一点奥术池, 以提高施法者等级或 DC。"
 }

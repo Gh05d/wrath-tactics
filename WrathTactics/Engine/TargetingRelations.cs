@@ -65,9 +65,7 @@ namespace WrathTactics.Engine {
             var ability = cast.Ability;
             var castGuid = ability?.Blueprint?.AssetGuid.ToString();
             var convertedFromGuid = ability?.ConvertedFrom?.Blueprint?.AssetGuid.ToString();
-            // Variants and spontaneous conversions: a group matches if the cast OR its parent is in it.
-            var groups = AbilityGroups.Classify(ability?.Blueprint)
-                | AbilityGroups.Classify(ability?.ConvertedFrom?.Blueprint);
+            var groups = AbilityGroups.ClassifyCast(ability, victim);
             if (!string.IsNullOrEmpty(abilityGuid)) {
                 Log.Engine.Trace($"IsBeingCastOnByAlly: cast guid={castGuid} convertedFrom={convertedFromGuid} "
                     + $"descriptor={ability?.Blueprint?.SpellDescriptor} groups={groups} filter={abilityGuid}");

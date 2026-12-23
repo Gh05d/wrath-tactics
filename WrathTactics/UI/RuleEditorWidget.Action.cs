@@ -31,6 +31,8 @@ namespace WrathTactics.UI {
             var actionNames = EnumLabels.NamesFor<ActionType>();
             PopupSelector.CreateInRow(row, "ActionType", 0.27f, actionNames,
                 (int)rule.Action.Type, idx => {
+                    bool protectRowChanges = InterruptProtection.AppliesTo(rule.Action.Type)
+                        != InterruptProtection.AppliesTo((ActionType)idx);
                     rule.Action.Type = (ActionType)idx;
                     rule.Action.AbilityId = "";
                     var defaultBracket = TargetDefaults.MoveBracketForAction((ActionType)idx, rule.Action.MoveWithin);
@@ -49,7 +51,8 @@ namespace WrathTactics.UI {
                         RebuildBody();
                         return;
                     }
-                    RefreshSpellSelector((ActionType)idx);
+                    if (protectRowChanges) RebuildBody();
+                    else RefreshSpellSelector((ActionType)idx);
                     PersistEdit();
                 }).WithHelp(i => HelpKeys.For((ActionType)i).i18n());
 

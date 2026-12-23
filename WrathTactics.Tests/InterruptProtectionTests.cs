@@ -25,16 +25,16 @@ namespace WrathTactics.Tests {
 
         [Fact]
         public void move_rules_and_toggles_are_blocked() {
-            Assert.True(InterruptProtection.Blocks(ActionType.MoveToTarget, UnitCommand.CommandType.Move));
-            Assert.True(InterruptProtection.Blocks(ActionType.CastAbility, UnitCommand.CommandType.Move));
-            Assert.True(InterruptProtection.Blocks(ActionType.ToggleActivatable, null));
+            Assert.True(InterruptProtection.Blocks(ActionType.MoveToTarget, UnitCommand.CommandType.Move, ToggleMode.On));
+            Assert.True(InterruptProtection.Blocks(ActionType.CastAbility, UnitCommand.CommandType.Move, ToggleMode.On));
+            Assert.True(InterruptProtection.Blocks(ActionType.ToggleActivatable, null, ToggleMode.On));
         }
 
         [Fact]
         public void weapon_switch_is_blocked_through_the_move_slot() {
             var slot = ActionSlots.Classify(ActionType.SwitchWeaponSet, null);
             Assert.Equal(UnitCommand.CommandType.Move, slot);
-            Assert.True(InterruptProtection.Blocks(ActionType.SwitchWeaponSet, slot));
+            Assert.True(InterruptProtection.Blocks(ActionType.SwitchWeaponSet, slot, ToggleMode.On));
         }
 
         [Fact]
@@ -51,9 +51,39 @@ namespace WrathTactics.Tests {
         [Fact]
         public void swift_free_and_standard_rules_are_not_blocked_here() {
             // Standard is held back by the tracker gate, Swift/Free cannot remove a Standard command.
-            Assert.False(InterruptProtection.Blocks(ActionType.CastSpell, UnitCommand.CommandType.Swift));
-            Assert.False(InterruptProtection.Blocks(ActionType.CastAbility, UnitCommand.CommandType.Free));
-            Assert.False(InterruptProtection.Blocks(ActionType.CastSpell, UnitCommand.CommandType.Standard));
+            Assert.False(InterruptProtection.Blocks(ActionType.CastSpell, UnitCommand.CommandType.Swift, ToggleMode.On));
+            Assert.False(InterruptProtection.Blocks(ActionType.CastAbility, UnitCommand.CommandType.Free, ToggleMode.On));
+            Assert.False(InterruptProtection.Blocks(ActionType.CastSpell, UnitCommand.CommandType.Standard, ToggleMode.On));
+        }
+
+        [Fact]
+        public void switching_a_toggle_off_is_not_blocked() {
+            Assert.False(InterruptProtection.Blocks(ActionType.ToggleActivatable, null, ToggleMode.Off));
+        }
+
+        [Theory]
+        [InlineData(ActionType.CastSpell, 3, false, 3)]
+        [InlineData(ActionType.CastSpell, 3, true, 0)]
+        [InlineData(ActionType.AttackTarget, int.MaxValue, true, 0)]
+        [InlineData(ActionType.DoNothing, 3, true, 3)]
+        public void protection_closes_the_gate_except_for_DoNothing(ActionType type, int normal, bool isProtected, int expected) {
+            Assert.Equal(expected, InterruptProtection.GateLimit(type, normal, isProtected));
+        }
+
+        [Theory]
+        [InlineData(ActionType.CastSpell, true)]
+        [InlineData(ActionType.CastAbility, true)]
+        [InlineData(ActionType.UseItem, true)]
+        [InlineData(ActionType.AttackTarget, true)]
+        [InlineData(ActionType.Heal, true)]
+        [InlineData(ActionType.ToggleActivatable, false)]
+        [InlineData(ActionType.DoNothing, false)]
+        [InlineData(ActionType.ThrowSplash, false)]
+        [InlineData(ActionType.SwitchWeaponSet, false)]
+        [InlineData(ActionType.MoveToTarget, false)]
+        [InlineData(ActionType.MoveAwayFromTarget, false)]
+        public void checkbox_is_offered_where_it_has_an_effect(ActionType type, bool expected) {
+            Assert.Equal(expected, InterruptProtection.AppliesTo(type));
         }
 
         [Fact]
