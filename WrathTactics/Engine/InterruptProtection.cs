@@ -45,11 +45,10 @@ namespace WrathTactics.Engine {
 
         /// <summary>
         /// Exclusive priority limit for a Standard-slot rule: 0 (every rule waits) while a
-        /// command is protected. DoNothing only claims Standard for bookkeeping and cancels
-        /// nothing, so it keeps the normal limit and still stops the rules below it.
+        /// command is protected. DoNothing claims no slot, so the gate never applies to it.
         /// </summary>
-        internal static int GateLimit(ActionType type, int normalLimit, bool isProtected) {
-            return isProtected && type != ActionType.DoNothing ? 0 : normalLimit;
+        internal static int GateLimit(int normalLimit, bool isProtected) {
+            return isProtected ? 0 : normalLimit;
         }
 
         /// <summary>

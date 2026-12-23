@@ -62,12 +62,11 @@ namespace WrathTactics.Tests {
         }
 
         [Theory]
-        [InlineData(ActionType.CastSpell, 3, false, 3)]
-        [InlineData(ActionType.CastSpell, 3, true, 0)]
-        [InlineData(ActionType.AttackTarget, int.MaxValue, true, 0)]
-        [InlineData(ActionType.DoNothing, 3, true, 3)]
-        public void protection_closes_the_gate_except_for_DoNothing(ActionType type, int normal, bool isProtected, int expected) {
-            Assert.Equal(expected, InterruptProtection.GateLimit(type, normal, isProtected));
+        [InlineData(3, false, 3)]
+        [InlineData(3, true, 0)]
+        [InlineData(int.MaxValue, true, 0)]
+        public void protection_closes_the_gate(int normal, bool isProtected, int expected) {
+            Assert.Equal(expected, InterruptProtection.GateLimit(normal, isProtected));
         }
 
         [Theory]

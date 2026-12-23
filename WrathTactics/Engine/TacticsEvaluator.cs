@@ -315,7 +315,7 @@ namespace WrathTactics.Engine {
                 // Priority gate: only Standard-slot rules participate in DAO-style
                 // preemption, because ActiveRuleTracker only ever records those.
                 // Move/swift/free rules are exempt — that is the whole feature.
-                int limit = InterruptProtection.GateLimit(rule.Action.Type, priorityLimit, tick.ProtectedBy != null);
+                int limit = InterruptProtection.GateLimit(priorityLimit, tick.ProtectedBy != null);
                 if (ActionSlots.IsGated(slot) && i >= limit) {
                     Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): gated by active rule (limit {limit})");
                     continue;
