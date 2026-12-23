@@ -89,8 +89,16 @@ namespace WrathTactics.Engine {
             if (touch != null) descriptor |= touch.SpellDescriptor;
             return Classify(ActionValidator.ClassifyHeal(blueprint) == HealEnergyType.Positive, descriptor,
                 IsControlSpell(blueprint.AssetGuid.ToString(), blueprint.Parent?.AssetGuid.ToString()),
-                blueprint.CanTargetEnemies);
+                CanAffectEnemies(blueprint.CanTargetEnemies, blueprint.CanTargetFriends, blueprint.CanTargetPoint));
         }
+
+        /// <summary>
+        /// Entangle and its variants are point-only: no unit flag for enemies or friends, yet the
+        /// mod casts them at an enemy unit. Friendly area buffs (Blessing of Luck and
+        /// Resolve, Mass) are point-castable too, but carry the friends flag.
+        /// </summary>
+        internal static bool CanAffectEnemies(bool targetsEnemies, bool targetsFriends, bool targetsPoint) =>
+            targetsEnemies || (targetsPoint && !targetsFriends);
 
         /// <summary>
         /// Pure lookup in ControlSpells by the ability's own GUID or that of its variant parent.
@@ -101,14 +109,14 @@ namespace WrathTactics.Engine {
         /// <summary>
         /// Groups of a cast ability. <paramref name="isPositiveHeal"/> is the name-keyword verdict
         /// (<c>ClassifyHeal == Positive</c>); the descriptor bits come from
-        /// <c>BlueprintAbility.SpellDescriptor</c>. An ability that cannot target enemies is never
+        /// <c>BlueprintAbility.SpellDescriptor</c>. An ability that cannot affect enemies (<see cref="CanAffectEnemies"/>) is never
         /// Control: Rage and Blessing of Luck and Resolve carry Compulsion. A spell can be in several groups.
         /// </summary>
         public static AbilityGroup Classify(bool isPositiveHeal, SpellDescriptor descriptor,
-            bool isControlSpell = false, bool canTargetEnemies = true) {
+            bool isControlSpell = false, bool canAffectEnemies = true) {
             var groups = AbilityGroup.None;
             if (isPositiveHeal || (descriptor & HealMask) != 0) groups |= AbilityGroup.Healing;
-            if (canTargetEnemies && (isControlSpell || (descriptor & ControlMask) != 0)) groups |= AbilityGroup.Control;
+            if (canAffectEnemies && (isControlSpell || (descriptor & ControlMask) != 0)) groups |= AbilityGroup.Control;
             if ((descriptor & DamageMask) != 0) groups |= AbilityGroup.Damage;
             return groups;
         }

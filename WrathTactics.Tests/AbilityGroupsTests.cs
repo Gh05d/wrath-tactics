@@ -92,12 +92,24 @@ namespace WrathTactics.Tests {
 
         // Rage and Blessing of Luck and Resolve carry Compulsion.
         [Fact]
-        public void Ability_that_cannot_target_enemies_is_never_Control() {
+        public void Ability_that_cannot_affect_enemies_is_never_Control() {
             var d = SpellDescriptor.MindAffecting | SpellDescriptor.Compulsion;
-            Assert.Equal(AbilityGroup.None, AbilityGroups.Classify(false, d, canTargetEnemies: false));
-            Assert.Equal(AbilityGroup.None, AbilityGroups.Classify(false, d, isControlSpell: true, canTargetEnemies: false));
+            Assert.Equal(AbilityGroup.None, AbilityGroups.Classify(false, d, canAffectEnemies: false));
+            Assert.Equal(AbilityGroup.None, AbilityGroups.Classify(false, d, isControlSpell: true, canAffectEnemies: false));
             Assert.Equal(AbilityGroup.Healing,
-                AbilityGroups.Classify(false, d | SpellDescriptor.RestoreHP, canTargetEnemies: false));
+                AbilityGroups.Classify(false, d | SpellDescriptor.RestoreHP, canAffectEnemies: false));
+        }
+
+        // Flags as in the game's blueprints: enemies, friends, point.
+        [Theory]
+        [InlineData(true, false, false, true)]    // Command
+        [InlineData(true, true, true, true)]      // Stinking Cloud
+        [InlineData(false, false, true, true)]    // Entangle
+        [InlineData(false, true, false, false)]   // Rage
+        [InlineData(false, true, true, false)]    // Blessing of Luck and Resolve, Mass
+        [InlineData(false, false, false, false)]  // Cloak of Dreams (personal)
+        public void CanAffectEnemies_includes_point_only_spells(bool enemies, bool friends, bool point, bool expected) {
+            Assert.Equal(expected, AbilityGroups.CanAffectEnemies(enemies, friends, point));
         }
 
         [Fact]
