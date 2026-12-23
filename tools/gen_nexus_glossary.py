@@ -5,7 +5,7 @@
 
 Markdown tables become [list] items ("Term (value): meaning"), headings become
 bold sized lines, anchor links are dropped (Nexus has no in-page anchors).
-Paste the output into the mod page description after editing the README glossary.
+tools/update_nexus_glossary.py uses this to update the mod page on every release.
 """
 import re
 import sys
@@ -41,15 +41,15 @@ def render(markdown):
                 out.append('[list]')
                 in_list = True
             if len(cells) == 3:
-                out.append(f'[*]{inline(cells[0])} ({inline(cells[1])}): {inline(cells[2])}')
+                out.append(f'[*]{inline(cells[0])} ({inline(cells[1])}): {inline(cells[2])}[/*]')
             else:
-                out.append(f'[*]{inline(cells[0])}: {inline(cells[1])}')
+                out.append(f'[*]{inline(cells[0])}: {inline(cells[1])}[/*]')
             continue
         if line.startswith('- '):
             if not in_list:
                 out.append('[list]')
                 in_list = True
-            out.append('[*]' + inline(line[2:]))
+            out.append('[*]' + inline(line[2:]) + '[/*]')
             continue
         if in_list:
             out.append('[/list]')

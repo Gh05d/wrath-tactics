@@ -1,0 +1,44 @@
+name: Update Nexus glossary
+
+# Replaces only the glossary section of the mod page with the one from README.md.
+# The page text before the change is kept as the artifact "nexus-description".
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write to Nexus (off = dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: nexus-glossary
+
+jobs:
+  update-glossary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dry run
+        run: python3 tools/update_nexus_glossary.py --out nexus-description
+
+      - name: Keep the old and new page text
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nexus-description
+          path: nexus-description/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Update the mod page
+        if: github.event_name == 'release' || inputs.apply
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: python3 tools/update_nexus_glossary.py --out applied --apply
