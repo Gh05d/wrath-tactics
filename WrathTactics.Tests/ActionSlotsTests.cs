@@ -312,8 +312,9 @@ namespace WrathTactics.Tests {
         }
 
         [Fact]
-        public void walks_bypass_the_action_budget_every_other_type_uses_it() {
+        public void walks_and_DoNothing_bypass_the_action_budget() {
             Assert.False(ActionSlots.UsesActionBudget(ActionType.MoveToTarget));
+            Assert.False(ActionSlots.UsesActionBudget(ActionType.DoNothing));
             Assert.True(ActionSlots.UsesActionBudget(ActionType.CastSpell));
             Assert.True(ActionSlots.UsesActionBudget(ActionType.AttackTarget));
             Assert.True(ActionSlots.UsesActionBudget(ActionType.CastAbility));

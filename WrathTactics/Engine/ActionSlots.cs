@@ -131,9 +131,11 @@ namespace WrathTactics.Engine {
         /// transitions) BEFORE its HasCooldownForCommand check — walking is free in RTWP,
         /// exactly as a player's ground click right after a cast. Gating a walk on the move
         /// action made it wait up to 3 s for nothing (Nexus, 1.31.0 follow-up).
+        /// DoNothing issues no command at all: with the budget applied, a blocker rule was
+        /// skipped for the rest of the round once the unit had spent its standard action.
         /// </summary>
         internal static bool UsesActionBudget(ActionType type) {
-            return !ActionValidator.IsWalkAction(type);
+            return !ActionValidator.IsWalkAction(type) && type != ActionType.DoNothing;
         }
 
         /// <summary>
