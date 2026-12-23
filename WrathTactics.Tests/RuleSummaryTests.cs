@@ -84,6 +84,16 @@ namespace WrathTactics.Tests {
                 Cond(ConditionSubject.Self, ConditionProperty.SpellSlotsAtLevel, ConditionOperator.GreaterOrEqual, "3", "2"), Names));
         }
 
+        [Theory]
+        [InlineData("group:Healing", ConditionOperator.NotEqual, "", "!= Healing")]
+        [InlineData("group:Control", ConditionOperator.Equal, "id", "= Control (Linzi)")]
+        [InlineData("group:Damage", ConditionOperator.Equal, "", "= Elemental damage")]
+        [InlineData("", ConditionOperator.Equal, "", "= (any spell or ability)")]
+        [InlineData("aaaa0000000000000000000000000001", ConditionOperator.Equal, "", "= Hold Person")]
+        public void Cast_filter_reads_as_group_or_spell(string value, ConditionOperator op, string pin, string expected) =>
+            Assert.Equal($"Ally: Cast on it by ally {expected}", RuleSummary.DescribeCondition(
+                Cond(ConditionSubject.Ally, ConditionProperty.IsBeingCastOnByAlly, op, value, pin), Names));
+
         static readonly Rect Area = new Rect(-500, -300, 1000, 600);
         static readonly Vector2 Size = new Vector2(400, 150);
 

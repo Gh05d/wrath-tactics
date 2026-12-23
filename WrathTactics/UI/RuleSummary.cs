@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using WrathTactics.Engine;
 using WrathTactics.Localization;
 using WrathTactics.Models;
 
@@ -93,6 +94,7 @@ namespace WrathTactics.UI {
                     return extra == "" ? Eq(Keyed("energy", c.Value))
                         : $"{label} {Keyed("energy", c.Value)} {Op(c.Operator)} {extra}";
                 case ConditionProperty.IsBeingCastOnByAlly:
+                    if (AbilityGroups.TryParse(c.Value, out var group)) return Eq(EnumLabels.For(group)) + pin;
                     return Eq(string.IsNullOrEmpty(c.Value) ? "placeholder.any_ability".i18n() : names.Ability(c.Value)) + pin;
                 case ConditionProperty.Resource:
                     return $"{label} {names.Blueprint(c.Value)} {(extra == "" ? "> 0" : $"{Op(c.Operator)} {extra}")}";
