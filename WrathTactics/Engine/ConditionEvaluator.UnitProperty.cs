@@ -399,6 +399,16 @@ namespace WrathTactics.Engine {
                     return CompareFloat(margin, condition.Operator, threshold);
                 }
 
+                case ConditionProperty.ABMinusAC: {
+                    if (!float.TryParse(condition.Value, System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out threshold))
+                        return false;
+                    // Value2 of a count row is the count, not an ally pin: party-best AB.
+                    float margin = ComputeABMinusAC(unit, null);
+                    if (float.IsNaN(margin)) return false;
+                    return CompareFloat(margin, condition.Operator, threshold);
+                }
+
                 case ConditionProperty.EnemyHDMinusPartyLevel: {
                     if (!float.TryParse(condition.Value, System.Globalization.NumberStyles.Any,
                         System.Globalization.CultureInfo.InvariantCulture, out threshold))
