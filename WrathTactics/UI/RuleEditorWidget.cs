@@ -250,12 +250,14 @@ namespace WrathTactics.UI {
             int reservoirRows = reservoirRowShown ? 1 : 0;
             int protectRows = InterruptProtection.AppliesTo(rule.Action.Type) ? 1 : 0;
 
+            int cooldownRows = CooldownPolicy.HasCooldown(rule.Action.Type) ? 1 : 0;
+
             // Rows rendered by RebuildBody, in order (keep in sync with it):
             // header | IF label | cond rows | per-group add row (or AddFirstCond) | (groups-1) OR dividers
-            // | flourish | action row | [reservoir row] | fallback rows | [+Fallback row] | target row | cooldown row
+            // | flourish | action row | [reservoir row] | fallback rows | [+Fallback row] | target row | [cooldown row]
             // | once-per-combat checkbox row | [uninterruptible checkbox row]
             int rows = (hideHeader ? 0 : 1) + 1 + condCount + Mathf.Max(groupCount, 1) + Mathf.Max(0, groupCount - 1)
-                + 1 + 1 + reservoirRows + fallbackCount + (chainCapable ? 1 : 0) + 1 + 1
+                + 1 + 1 + reservoirRows + fallbackCount + (chainCapable ? 1 : 0) + 1 + cooldownRows
                 + 1                                   // once-per-combat checkbox
                 + protectRows                         // uninterruptible checkbox
                 ;
@@ -270,7 +272,7 @@ namespace WrathTactics.UI {
                 + fallbackCount * Theme.RowHeight
                 + (chainCapable ? Theme.InlineRowHeight : 0f)
                 + Theme.RowHeight                           // target
-                + Theme.RowHeight                           // cooldown
+                + cooldownRows * Theme.RowHeight            // cooldown
                 + Theme.InlineRowHeight                     // once-per-combat checkbox
                 + protectRows * Theme.InlineRowHeight       // uninterruptible checkbox
                 + Mathf.Max(0, rows - 1) * bodySpacing

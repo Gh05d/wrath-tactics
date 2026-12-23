@@ -262,7 +262,7 @@ namespace WrathTactics.Engine {
 
                 // Check cooldown — key on entry.Id so linked copies cooldown independently
                 var cooldownKey = (unit.UniqueId, entry.Id);
-                float cooldownSec = rule.CooldownRounds * 6f;
+                float cooldownSec = CooldownPolicy.CooldownSeconds(rule.Action.Type, rule.CooldownRounds);
                 if (cooldowns.TryGetValue(cooldownKey, out float lastFired)) {
                     if (gameTimeSec - lastFired < cooldownSec) {
                         Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\": on cooldown ({gameTimeSec - lastFired:F1}s / {cooldownSec:F0}s)");

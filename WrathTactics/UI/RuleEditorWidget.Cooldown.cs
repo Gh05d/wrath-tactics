@@ -6,6 +6,11 @@ using WrathTactics.Localization;
 namespace WrathTactics.UI {
     public partial class RuleEditorWidget {
         void SetupCooldownRow(Transform parent) {
+            if (CooldownPolicy.HasCooldown(rule.Action.Type)) SetupCooldownInput(parent);
+            SetupFiringOptions(parent);
+        }
+
+        void SetupCooldownInput(Transform parent) {
             var row = Widgets.Row(parent, "CooldownRow", Theme.RowHeight);
 
             var (lbl, _) = UIHelpers.Create("CdLabel", row.transform);
@@ -24,7 +29,9 @@ namespace WrathTactics.UI {
             // Trailing flexible spacer keeps the input at its preferred width.
             var (spacer, _s) = UIHelpers.Create("Spacer", row.transform);
             Widgets.InRow(spacer, 0f, 0.55f);
+        }
 
+        void SetupFiringOptions(Transform parent) {
             var once = Widgets.Checkbox(parent, "OncePerCombat", "cooldown.once_per_combat".i18n(), rule.OncePerCombat, v => {
                 rule.OncePerCombat = v;
                 PersistEdit();
