@@ -172,7 +172,7 @@ namespace WrathTactics.Engine {
         public static bool HasConditionByName(UnitEntityData unit, string conditionName) {
             switch (conditionName?.ToLowerInvariant()) {
                 // No UnitCondition exists for these: detected via the buff components that flip the faction.
-                case "dominated": return ControlEffects.IsDominated(unit);
+                case "dominated": return ControlEffects.IsUnderForeignControl(unit);
                 case "charmed":   return ControlEffects.IsCharmed(unit);
             }
             return TryParseConditionName(conditionName, out var cond) && unit.State.HasCondition(cond);
@@ -353,7 +353,7 @@ namespace WrathTactics.Engine {
         // with AdjacentEnemyCount: an unconscious enemy does not threaten, and the engine skips it
         // when engaging. Deliberately NOT visibility-filtered; the engine already requires LOS.
         static bool IsLivingCombatEnemy(UnitEntityData e) {
-            return e != null && e.IsInGame && e.HPLeft > 0 && e.IsPlayersEnemy && e.IsInCombat;
+            return e != null && e.IsInGame && e.HPLeft > 0 && ControlEffects.IsOpponent(e) && e.IsInCombat;
         }
 
         // Last traced count per unit, so the Trace line only appears when the value changes

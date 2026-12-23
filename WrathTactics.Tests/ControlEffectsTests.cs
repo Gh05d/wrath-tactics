@@ -39,6 +39,18 @@ namespace WrathTactics.Tests {
             Assert.False(ControlEffects.IsCharmingEffect(true, suppressed: true));
         }
 
+        // Infectious Rage (ChangeFaction ToCustom) turned Seelah and Camellia without a domination buff:
+        // the party attacked them as enemies while healing them as allies.
+        [Theory]
+        [InlineData(true, true, true, false)]    // turned companion: never an opponent
+        [InlineData(true, false, false, false)]  // companion on our side
+        [InlineData(false, true, false, true)]   // real enemy
+        [InlineData(false, false, false, false)] // neutral or summoned helper
+        public void Party_member_is_turned_and_never_an_opponent(bool inParty, bool enemy, bool turned, bool opponent) {
+            Assert.Equal(turned, ControlEffects.IsTurnedMember(inParty, enemy));
+            Assert.Equal(opponent, ControlEffects.IsOpponent(inParty, enemy));
+        }
+
         [Fact]
         public void Condition_keys_include_new_members_appended() {
             var keys = EnumLabels.KeysForHasCondition();

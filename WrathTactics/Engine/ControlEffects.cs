@@ -1,4 +1,5 @@
 using System.Reflection;
+using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.EntitySystem.Entities;
@@ -18,6 +19,9 @@ namespace WrathTactics.Engine {
     /// switches faction + group (IL OnTurnOn), it never touches party membership.
     /// A suppressed buff (Unbreakable Heart on Dominate Person) does not count: the game keeps the
     /// fact in Buffs.RawFacts but turns it off, and ChangeFaction.OnTurnOff gives the unit back.
+    /// A party member can also turn hostile without a master: Infectious Rage carries ChangeFaction
+    /// ToCustom with a faction that fights everyone. ToCustom alone proves nothing (Raging and the
+    /// polymorphs use it too), so party members are judged by the result: IsTurned.
     /// </summary>
     internal static class ControlEffects {
         internal const int ChangeTypeToCaster = 1;
@@ -40,6 +44,28 @@ namespace WrathTactics.Engine {
         internal static bool IsCharmingEffect(bool hasNeutralToFaction, bool suppressed) {
             return hasNeutralToFaction && !suppressed;
         }
+
+        /// <summary>A party member who currently counts as the player's enemy, whatever effect did it.</summary>
+        internal static bool IsTurnedMember(bool inParty, bool playersEnemy) => inParty && playersEnemy;
+
+        /// <summary>A real opponent: the player's enemy, but not a turned party member.</summary>
+        internal static bool IsOpponent(bool inParty, bool playersEnemy) => playersEnemy && !inParty;
+
+        static bool InParty(UnitEntityData unit) => Game.Instance.Player.PartyAndPets.Contains(unit);
+
+        internal static bool IsTurned(UnitEntityData unit) {
+            if (unit == null || !unit.IsPlayersEnemy || !IsTurnedMember(InParty(unit), true)) return false;
+            Log.Engine.Trace($"ControlEffects: {unit.CharacterName} turned against the party");
+            return true;
+        }
+
+        /// <summary>Faction test of every enemy pool. A turned companion is never a target of enemy rules.</summary>
+        internal static bool IsOpponent(UnitEntityData unit) {
+            return unit != null && unit.IsPlayersEnemy && IsOpponent(InParty(unit), true);
+        }
+
+        /// <summary>HasCondition "Dominated" and the rule gate: a domination buff, or a turned party member.</summary>
+        internal static bool IsUnderForeignControl(UnitEntityData unit) => IsDominated(unit) || IsTurned(unit);
 
         internal static bool IsDominated(UnitEntityData unit) {
             if (unit?.Buffs == null) return false;

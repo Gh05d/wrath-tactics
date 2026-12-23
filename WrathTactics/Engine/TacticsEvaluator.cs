@@ -169,11 +169,11 @@ namespace WrathTactics.Engine {
                 return;
             }
 
-            // A dominated companion (ChangeFaction ToCaster) becomes the player's enemy but stays
+            // A dominated or otherwise turned companion (Infectious Rage) becomes the player's enemy but stays
             // in PartyAndPets. The companion's rules pause until the effect ends. Before, the companion was part
             // of their own enemy pool (1.33.0 log: a dominated Sosiel attacked himself via EnemyNearest).
-            if (ControlEffects.IsDominated(unit)) {
-                Log.Engine.Trace($"  Skip {unit.CharacterName}: dominated (rules suspended)");
+            if (ControlEffects.IsUnderForeignControl(unit)) {
+                Log.Engine.Trace($"  Skip {unit.CharacterName}: dominated or turned (rules suspended)");
                 return;
             }
 
