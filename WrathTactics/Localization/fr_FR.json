@@ -230,6 +230,7 @@
   "enum.property.ImmuneToEnergy": "Immunisé à l'énergie",
   "enum.property.HasEnergyResistance": "Résiste à l'énergie",
   "enum.property.EnemyHDMinusPartyLevel": "DV – GroupeMax",
+  "enum.property.EnemyHDMinusPartyMedian": "DV – GroupeMédiane",
 
   "enum.action.CastSpell": "Lancer un sort",
   "enum.action.CastAbility": "Capacité",
@@ -425,6 +426,7 @@
   "help.property.HasDescriptorEffect": "Subit un effet de ce type, quel que soit le poison, la maladie ou le saignement.",
   "help.property.ImmuneToEnergy": "Totalement immunisé contre ce type de dégâts. Une simple résistance ne compte pas.",
   "help.property.EnemyHDMinusPartyLevel": "Dés de vie de l'ennemi moins le plus haut niveau du groupe. Au-dessus de 0, il vous dépasse en niveau. Les niveaux mythiques du groupe comptent.",
+  "help.property.EnemyHDMinusPartyMedian": "Dés de vie de l'ennemi moins le niveau médian du groupe : un seul personnage de haut niveau ne change pas la valeur. Les familiers ne comptent pas. Les niveaux mythiques du groupe comptent.",
   "help.action.CastSpell": "Lance un sort depuis le grimoire, une baguette, un parchemin ou une potion.",
   "help.action.CastAbility": "Utilise une capacité du personnage, comme Châtiment du mal ou Canalisation d'énergie.",
   "help.action.UseItem": "Utilise un objet doté d'une capacité, depuis les emplacements rapides ou l'inventaire.",

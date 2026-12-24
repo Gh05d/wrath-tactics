@@ -230,6 +230,7 @@
   "enum.property.ImmuneToEnergy": "Иммунитет к энергии",
   "enum.property.HasEnergyResistance": "Сопротивление энергии",
   "enum.property.EnemyHDMinusPartyLevel": "КЗ – МаксГруппы",
+  "enum.property.EnemyHDMinusPartyMedian": "КЗ – МедианаГруппы",
 
   "enum.action.CastSpell": "Заклинание",
   "enum.action.CastAbility": "Способность",
@@ -425,6 +426,7 @@
   "help.property.HasDescriptorEffect": "Страдает от любого эффекта этого вида, какой бы яд, болезнь или кровотечение это ни было.",
   "help.property.ImmuneToEnergy": "Полный иммунитет к этому виду урона. Одного сопротивления недостаточно.",
   "help.property.EnemyHDMinusPartyLevel": "Кости здоровья врага минус высший уровень в отряде. Больше 0 — он превосходит вас по уровню. Мифические уровни отряда учитываются.",
+  "help.property.EnemyHDMinusPartyMedian": "Кости здоровья врага минус медианный уровень отряда: один персонаж высокого уровня не сдвигает значение. Питомцы не учитываются. Мифические уровни отряда учитываются.",
   "help.action.CastSpell": "Применяет заклинание из книги, жезла, свитка или зелья.",
   "help.action.CastAbility": "Применяет способность персонажа, например «Кара зла» или «Направление энергии».",
   "help.action.UseItem": "Использует предмет с умением из быстрых ячеек или инвентаря.",

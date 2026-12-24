@@ -68,6 +68,7 @@ namespace WrathTactics.Engine {
                 CurrentAction = null;
                 CurrentOwner = null;
                 CurrentPartyMaxLevel = -1;
+                ResetPartyMedian();
             }
         }
 

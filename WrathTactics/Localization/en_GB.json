@@ -230,6 +230,7 @@
   "enum.property.ImmuneToEnergy": "Immune to energy",
   "enum.property.HasEnergyResistance": "Resists energy",
   "enum.property.EnemyHDMinusPartyLevel": "HD – PartyMax",
+  "enum.property.EnemyHDMinusPartyMedian": "HD – PartyMedian",
 
   "enum.action.CastSpell": "Cast spell",
   "enum.action.CastAbility": "Use ability",
@@ -425,6 +426,7 @@
   "help.property.HasDescriptorEffect": "Suffers from any effect of this kind, no matter which poison, disease or bleed it is.",
   "help.property.ImmuneToEnergy": "Completely immune to this kind of damage. Resistance alone does not count.",
   "help.property.EnemyHDMinusPartyLevel": "The enemy's hit dice minus the highest level in your party. Above 0 means it outlevels you. The party's mythic levels count.",
+  "help.property.EnemyHDMinusPartyMedian": "The enemy's hit dice minus the median level of your party, so one high-level character does not shift it. Pets don't count. The party's mythic levels count.",
   "help.action.CastSpell": "Casts a spell from the spellbook, a wand, a scroll or a potion.",
   "help.action.CastAbility": "Uses an ability of the character, such as Smite Evil or Channel Energy.",
   "help.action.UseItem": "Uses an item with an ability, from the quick slots or the inventory.",
