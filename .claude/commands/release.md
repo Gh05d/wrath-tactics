@@ -19,6 +19,7 @@
 Lies `$ARGUMENTS`.
 
 - Wenn `$ARGUMENTS` eines von `patch`, `minor`, `major` ist — verwende es direkt.
+- Kein Argument, aber aus den Commits seit dem letzten Tag eindeutig (`feat` → minor, nur `fix` → patch): selbst wählen und nennen.
 - Sonst: Frage den User: „Welcher Release-Typ? (patch / minor / major)"
 
 ---
@@ -139,6 +140,8 @@ Abbruch mit „Fehler: Build fehlgeschlagen. Versions-Bump wurde rückgängig ge
 
 ## Schritt 6: Bestätigungs-Gate (Point of No Return)
 
+Hat Pascal den Release in dieser Session schon ausdrücklich beauftragt, entfällt die Rückfrage; dann direkt weiter mit Schritt 7.
+
 Zeige dem User eine Zusammenfassung:
 
 ```
@@ -210,6 +213,8 @@ Reihenfolge ist wichtig — Code erst pushen, dann taggen:
 ---
 
 ## Schritt 8: Abschluss
+
+Der Release startet zwei Workflows: „Upload to Nexus Mods“ und „Update Nexus glossary“. Beide prüfen.
 
 Prüfe ob die GitHub Action für den Nexus-Upload erfolgreich war. `gh run list` direkt nach `gh release create` trifft oft noch den Vorgänger-Run — stattdessen auf den Run des neuen Tags pollen und die Steps prüfen:
 ```

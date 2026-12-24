@@ -28,6 +28,7 @@ Pure-logic xUnit suite in `WrathTactics.Tests/` (net481; mono hosts the runner o
 
 - **Flaky mono runner — loop until green before believing failures** (`for i in 1 2 3; do … test --no-build …; done`; mass-failures with varying counts = flake, not regression). Test-csproj facts (game DLLs copied to output by `AfterTargets="Build"`, compile reference to non-publicized `Assembly-CSharp.dll` + `UnityEngine.CoreModule.dll`, `InternalsVisibleTo` → `internal static`, no CI by design) and the Deck smoke-test pack (`docs/testing/deck-smoke/`): `claude-context/testing.md`.
 - **Smoke-test rule via Dev-Bridge**: out of combat a rule is only evaluated with `Combat → IsInCombat = No` (`RuleEnabledOutOfCombat`) and an executable action (`DoNothing` will do). Without either, no `Rule N` line appears in the log.
+- **Neue Bedingung im Kampf prüfen**: pro Charakter genau eine Regel (`DoNothing`, Ziel Self, `CooldownRounds` 0), dazu eine Vergleichsregel mit der alten Bedingung; per Regeldatei + `ConfigManager.Load` laden. Phasen im Mod-Log trennen: `invoke WrathTactics.Logging.DebugLog.WriteLine PHASE_A`, danach `sed -n '/PHASE_A/,/PHASE_/p' | sort | uniq -c`. Private statische Helfer gehen direkt: `invoke WrathTactics.Engine.ConditionEvaluator.<Methode>`. Wer gerade zaubert, wird übersprungen (`Skip …`): 0 `Rule`-Zeilen = nicht getestet.
 - **UI-Layout ist nur am Deck verifizierbar** — jede Schicht UI-Arbeit endet mit einem Screenshot vom User; ohne den gilt sie als ungetestet (`testing.md`).
 
 ## Deploy
