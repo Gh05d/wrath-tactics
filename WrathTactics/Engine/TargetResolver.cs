@@ -250,7 +250,7 @@ namespace WrathTactics.Engine {
 
         static IEnumerable<UnitEntityData> GetVisibleEnemies(UnitEntityData owner) {
             return Game.Instance.State.Units
-                .Where(u => u.IsInGame && u.HPLeft > 0 && u.IsPlayersEnemy && u.IsInCombat);
+                .Where(u => u.IsInGame && u.HPLeft > 0 && ControlEffects.IsOpponent(u) && u.IsInCombat);
         }
     }
 }

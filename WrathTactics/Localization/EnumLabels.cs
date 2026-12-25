@@ -44,6 +44,16 @@ namespace WrathTactics.Localization {
             "Cowering", "DeathDoor",
         };
 
+        // HasCondition also offers the faction-flip states, which have no UnitCondition
+        // (ConditionEvaluator.HasConditionByName reads them from ControlEffects). They stay out of
+        // KeysForCondition: ImmuneToCondition parses its keys to an engine UnitCondition.
+        public static List<string> KeysForHasCondition() {
+            var keys = KeysForCondition();
+            keys.Add("Dominated");
+            keys.Add("Charmed");
+            return keys;
+        }
+
         // SpellDescriptor names for HasDescriptorEffect — statuses tracked as descriptor-flagged
         // buffs rather than UnitConditions (so they're NOT in KeysForCondition). Poison/Disease
         // catch ALL poison/disease buffs in one check; Bleed likewise. Names must match the game
@@ -61,6 +71,7 @@ namespace WrathTactics.Localization {
         public static List<string> LabelsForCreatureType() => Map(KeysForCreatureType(), k => $"enum.creature_type.{k}".i18n());
         public static List<string> LabelsForAlignment() => Map(KeysForAlignment(), k => $"enum.alignment.{k}".i18n());
         public static List<string> LabelsForCondition() => Map(KeysForCondition(), k => $"enum.condition.{k}".i18n());
+        public static List<string> LabelsForHasCondition() => Map(KeysForHasCondition(), k => $"enum.condition.{k}".i18n());
         public static List<string> LabelsForDescriptorEffect() => Map(KeysForDescriptorEffect(), k => $"enum.descriptor.{k}".i18n());
         public static List<string> LabelsForEnergy() => Map(KeysForEnergy(), k => $"enum.energy.{k}".i18n());
 

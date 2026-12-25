@@ -111,6 +111,7 @@ namespace WrathTactics.UI {
                 case ConditionProperty.IsPet:
                 case ConditionProperty.IsDowned:
                 case ConditionProperty.IsFlying:
+                case ConditionProperty.IsVisible:
                 case ConditionProperty.IsFlanked:
                 case ConditionProperty.AbilityDamage:
                 case ConditionProperty.NegativeLevels:
