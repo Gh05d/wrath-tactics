@@ -68,7 +68,7 @@ namespace WrathTactics.Models {
         IsFlying,                 // Yes/No — UnitState.Features.Flying (Airborne subtype, wings, Ghost Wind); flyers are immune to Ground-descriptor spells (Grease, Web, Spike Growth) without a Prone immunity
         SpellResistMargin,        // numeric — caster level + penetration bonuses − target spell resistance for the rule's own [Then] spell; Enemy-scope; +99 = no SR check / no SR, −99 = immune
         EnemyHDMinusPartyMedian,  // numeric — enemyEffectiveHD − median effective level of the active party (mean of the two middle levels when the count is even) — Enemy-scope only; EnemyHDMinusPartyLevel keeps the maximum
-        IsVisible                 // Yes/No — unit.IsVisibleForPlayer (not in fog of war, view visible, in game): false for invisible/hidden enemies the party cannot see; Enemy-scope + EnemyCount
+        IsVisible                 // Yes/No — unit.IsVisibleForPlayer (not in fog of war, view visible, in game): false for invisible/hidden enemies the party saw within the last two rounds (EnemySight), never-seen enemies match neither Yes nor No; Enemy-scope + EnemyCount
     }
 
     public enum ConditionOperator {

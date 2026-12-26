@@ -73,6 +73,7 @@ namespace WrathTactics.Engine {
 
         public static void Tick(float gameTimeSec) {
             bool inCombat = Game.Instance.Player.IsInCombat;
+            EnemySight.Update(gameTimeSec, inCombat);
 
             // Combat-end transition: log + reset the foreign-command tracker. The legacy
             // RunPostCombatCleanup single-pass is gone — the next regular tick handles
@@ -699,6 +700,7 @@ namespace WrathTactics.Engine {
             attackCancelled.Clear();
             lastReactiveTickTime = 0;
             ActiveRuleTracker.Reset();
+            EnemySight.Reset();
             ConditionEvaluator.ResetEngagedTraceCache();
             ConditionEvaluator.ResetSlotTraceCache();
         }

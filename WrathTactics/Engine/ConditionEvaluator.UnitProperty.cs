@@ -216,9 +216,11 @@ namespace WrathTactics.Engine {
                 }
 
                 case ConditionProperty.IsVisible: {
-                    bool visible = unit.IsVisibleForPlayer;
-                    Log.Engine.Trace($"IsVisible: {unit.CharacterName} visible={visible}");
-                    return EqualsBool(visible, condition);
+                    // Keep in sync with MatchesPropertyThreshold.IsVisible.
+                    bool match = EnemySight.MatchesVisibility(unit, ParseBoolValue(condition.Value),
+                        condition.Operator == ConditionOperator.NotEqual);
+                    Log.Engine.Trace($"IsVisible: {unit.CharacterName} visible={unit.IsVisibleForPlayer} known={unit.IsVisibleForPlayer || EnemySight.TryGetLastSeen(unit, out _)}");
+                    return match;
                 }
 
                 case ConditionProperty.WieldsRangedWeapon: {
@@ -299,7 +301,7 @@ namespace WrathTactics.Engine {
                         Log.Engine.Warn($"WithinRange: unknown bracket '{condition.Value}' on {unit.CharacterName}");
                         return false;
                     }
-                    float d = Vector3.Distance(CurrentOwner.Position, unit.Position);
+                    float d = DistanceToOwner(unit);
                     float lo = RangeBrackets.LowerMeters(bracket);
                     float hi = RangeBrackets.MaxMeters(bracket);
                     switch (condition.Operator) {
@@ -481,10 +483,8 @@ namespace WrathTactics.Engine {
                 }
 
                 case ConditionProperty.IsVisible: {
-                    bool visible = unit.IsVisibleForPlayer;
-                    bool wantVisible = ParseBoolValue(condition.Value);
-                    bool match = visible == wantVisible;
-                    return condition.Operator == ConditionOperator.NotEqual ? !match : match;
+                    return EnemySight.MatchesVisibility(unit, ParseBoolValue(condition.Value),
+                        condition.Operator == ConditionOperator.NotEqual);
                 }
 
                 case ConditionProperty.WieldsRangedWeapon: {
@@ -552,7 +552,7 @@ namespace WrathTactics.Engine {
                 case ConditionProperty.WithinRange: {
                     if (CurrentOwner == null) return false;
                     if (!RangeBrackets.TryParse(condition.Value, out var bracket)) return false;
-                    float d = Vector3.Distance(CurrentOwner.Position, unit.Position);
+                    float d = DistanceToOwner(unit);
                     float lo = RangeBrackets.LowerMeters(bracket);
                     float hi = RangeBrackets.MaxMeters(bracket);
                     switch (condition.Operator) {

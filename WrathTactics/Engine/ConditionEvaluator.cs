@@ -17,6 +17,9 @@ namespace WrathTactics.Engine {
     public static partial class ConditionEvaluator {
         // Set during evaluation — the last entity that matched an Enemy/Ally condition
         public static UnitEntityData LastMatchedEnemy { get; private set; }
+        /// <summary>The group that latched LastMatchedEnemy asks for "Is visible". If the party does
+        /// not see that enemy, TargetResolver aims at the place of the last sighting.</summary>
+        internal static bool LastMatchedEnemyBySight { get; private set; }
         public static UnitEntityData LastMatchedAlly { get; private set; }
         // Set when a Self-scope condition matches. Lowest precedence for ConditionTarget
         // (enemy > ally > self) so a pure Self group's match still yields a target — the
@@ -32,6 +35,8 @@ namespace WrathTactics.Engine {
         // reads null and falls through to float.NaN → condition returns false.
         static ActionDef CurrentAction;
         static UnitEntityData CurrentOwner;
+        /// <summary>The enemy rows being evaluated contain "Is visible"; see EnemySight.</summary>
+        static bool CurrentGroupBySight;
         // Per-(attacker, enemy) attack-bonus cache for one evaluation pass over the party. AB is
         // computed with RuleCalculateAttackBonus against the enemy (shoot-into-melee,
         // flanking, concealment), so it is enemy-dependent. TacticsEvaluator clears it at the
@@ -48,6 +53,7 @@ namespace WrathTactics.Engine {
 
         public static void ClearMatchedEntities() {
             LastMatchedEnemy = null;
+            LastMatchedEnemyBySight = false;
             LastMatchedAlly = null;
             LastMatchedSelf = null;
         }
@@ -67,6 +73,7 @@ namespace WrathTactics.Engine {
             } finally {
                 CurrentAction = null;
                 CurrentOwner = null;
+                CurrentGroupBySight = false;
                 CurrentPartyMaxLevel = -1;
                 ResetPartyMedian();
             }

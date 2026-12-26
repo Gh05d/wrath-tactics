@@ -471,7 +471,7 @@
   "help.property.IsDowned": "Down in this fight but back on their feet afterwards. Someone who is dead for good does not count.",
   "help.property.ImmuneToCondition": "Can't be affected by this condition at all. Use != to skip targets on which the spell would be wasted.",
   "help.property.IsFlying": "The game treats this creature as flying.",
-  "help.property.IsVisible": "Your party can see this enemy right now: it is neither invisible nor hidden in the fog of war. Spells cannot target an enemy you don't see.",
+  "help.property.IsVisible": "Your party can see this enemy right now: it is neither invisible nor hidden in the fog of war. Spells cannot target an enemy you don't see. \"No\" finds enemies your party has lost sight of within the last two rounds. Point spells and walks then go to the place where the enemy was last seen.",
   "help.property.EngagedEnemyCount": "Number of enemies in melee with the checked unit, by the game's own rules.",
   "help.property.IsBeingCastOnByAlly": "Another party member is casting this spell or ability on the checked unit right now. Use != so that two characters don't cast the same thing.",
   "help.property.HasEnergyResistance": "Resists this kind of damage. Leave the amount empty to check only whether there is any resistance.|Example: Fire >= 20 finds enemies on which fire spells do little.",

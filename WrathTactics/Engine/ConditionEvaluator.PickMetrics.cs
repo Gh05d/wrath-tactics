@@ -64,7 +64,10 @@ namespace WrathTactics.Engine {
         // bucket path). NaN fails the pick closed outside a rule evaluation.
         static float DistanceToOwner(UnitEntityData unit) {
             if (unit == null || CurrentOwner == null) return float.NaN;
-            return UnityEngine.Vector3.Distance(CurrentOwner.Position, unit.Position);
+            // An "Is visible" group must not measure the way to an enemy the party does not see.
+            var position = CurrentGroupBySight && !unit.IsVisibleForPlayer
+                && EnemySight.TryGetLastSeen(unit, out var lastSeen) ? lastSeen : unit.Position;
+            return UnityEngine.Vector3.Distance(CurrentOwner.Position, position);
         }
 
         // Returns (currentSpellDC − target's matching save). Returns float.NaN for

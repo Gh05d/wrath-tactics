@@ -7,6 +7,7 @@ using WrathTactics.Models;
 namespace WrathTactics.Engine {
     public static partial class ConditionEvaluator {
         static bool EvaluateEnemyBucket(List<Condition> conds, UnitEntityData owner) {
+            CurrentGroupBySight = conds.Any(c => c.Property == ConditionProperty.IsVisible);
             var enemies = GetVisibleEnemies(owner).ToList();
             var nonCountConds = conds.Where(c => c.Subject != ConditionSubject.EnemyCount).ToList();
             var countConds    = conds.Where(c => c.Subject == ConditionSubject.EnemyCount).ToList();
@@ -77,7 +78,10 @@ namespace WrathTactics.Engine {
 
             // Latch only after the whole bucket passed — latching before the count
             // gate leaks a unit from a failing group into later OR-groups.
-            if (matchedEnemy != null) LastMatchedEnemy = matchedEnemy;
+            if (matchedEnemy != null) {
+                LastMatchedEnemy = matchedEnemy;
+                LastMatchedEnemyBySight = CurrentGroupBySight;
+            }
             return true;
         }
 

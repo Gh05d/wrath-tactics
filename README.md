@@ -243,7 +243,7 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 | **Is pet** | Yes/No | Animal companion, Aivu, skeletal champion, eidolon, clone or similar. |
 | **Wields ranged weapon** | Yes/No | The unit's current weapon is a bow, crossbow, firearm, sling or thrown weapon. Re-checked every tick, so a weapon swap changes it. |
 | **Is flying** | Yes/No | The unit flies (winged and airborne creatures). Flyers ignore ground effects such as Grease without being immune to Prone, so pair it with **Immune to condition** for knock-down spells. |
-| **Is visible** | Yes/No | The party can currently see the unit (not in fog of war, not invisible). Enemy subjects only; "No" catches invisible enemies a spell cannot target. |
+| **Is visible** | Yes/No | The party can currently see the unit (not in fog of war, not invisible). Enemy subjects only. "No" matches enemies the party has seen in this fight and lost sight of within the last two rounds. **Point at condition target**, point spells and walks at the **Condition target** then go to the place where that enemy was last seen, not to where it really is; attacks and single-target spells are not possible. |
 | **Is flanked** | Yes/No | The game's own flanking state: at least two enemies are engaging the unit in melee (and it has no "cannot be flanked" feature). This is about attackers, not about being surrounded geometrically. |
 | **Enemies adjacent** | number | How many living enemies in combat stand within 2 m of the unit (centre to centre, so a large creature next to the unit can count as 0 — use **Enemies in melee (engaged)** for "is this unit in melee"). |
 | **Enemies in melee (engaged)** | number | How many living enemies the game itself treats as in melee with the unit: enemies it threatens plus enemies threatening it, each counted once. Uses the game's own reach (creature size + weapon reach, line of sight), so large creatures and reach weapons count. Self / Ally / Ally count only. |
@@ -301,7 +301,7 @@ Every term in the rule editor, in UI order. All checks are **snapshots**: a cond
 | **Condition target** | The unit that made the conditions pass: the enemy matched by an Enemy row, else the ally matched by an Ally row, else Self when only Self rows matched. |
 | **Condition target (ally)** | The ally matched by an Ally row, even when an Enemy row in the same group also matched. Never the companion itself. Without a matched ally the rule is skipped, also for Heal and Toggle. |
 | **Point at self** | A ground point ~1.5 m in front of the companion — for summons and ground-targeted spells. |
-| **Point at condition target** | A ground point ~1.5 m from the condition target, on the side facing the companion. Same enemy > ally > self preference as **Condition target**. |
+| **Point at condition target** | A ground point ~1.5 m from the condition target, on the side facing the companion. Same enemy > ally > self preference as **Condition target**. With **Is visible** = No it is the place where the enemy was last seen. |
 
 If the target cannot be resolved (no enemy of that type, no ally missing the buff, …), the rule is skipped for this tick and the next rule is tried.
 

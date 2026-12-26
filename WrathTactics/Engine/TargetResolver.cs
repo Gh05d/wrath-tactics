@@ -27,6 +27,13 @@ namespace WrathTactics.Engine {
             }
 
             var unit = ResolveInternal(target, owner);
+            if (unit != null && target.Type == TargetType.ConditionTarget && IsLostFromSight(unit)) {
+                // Only the place is known: point spells and walks go there, everything that
+                // needs the unit itself fails validation, as it would for the player.
+                if (!EnemySight.TryGetLastSeen(unit, out var lastSeen)) return ResolvedTarget.None;
+                Log.Engine.Trace($"TargetResolver: {owner.CharacterName} -> {unit.CharacterName} last seen at ({lastSeen.x:F1},{lastSeen.y:F1},{lastSeen.z:F1})");
+                return new ResolvedTarget(lastSeen);
+            }
             if (unit != null) {
                 float dist = (unit.Position - owner.Position).magnitude;
                 Log.Engine.Trace($"TargetResolver: {owner.CharacterName} -> {unit.CharacterName} " +
@@ -44,7 +51,13 @@ namespace WrathTactics.Engine {
                     return new ResolvedTarget(owner.Position + forward * SummonOffsetDistance);
                 }
                 case TargetType.PointAtConditionTarget: {
-                    var anchor = ConditionEvaluator.LastMatchedEnemy?.Position
+                    var enemy = ConditionEvaluator.LastMatchedEnemy;
+                    Vector3? enemyPosition = enemy?.Position;
+                    if (enemy != null && IsLostFromSight(enemy)) {
+                        if (!EnemySight.TryGetLastSeen(enemy, out var lastSeen)) return ResolvedTarget.None;
+                        enemyPosition = lastSeen;
+                    }
+                    var anchor = enemyPosition
                                ?? ConditionEvaluator.LastMatchedAlly?.Position
                                ?? ConditionEvaluator.LastMatchedSelf?.Position;
                     if (!anchor.HasValue) return ResolvedTarget.None;
@@ -60,6 +73,12 @@ namespace WrathTactics.Engine {
                     return ResolvedTarget.None;
             }
         }
+
+        /// <summary>The condition target of an "Is visible" rule that the party does not see.</summary>
+        static bool IsLostFromSight(UnitEntityData unit) =>
+            ConditionEvaluator.LastMatchedEnemyBySight
+            && unit == ConditionEvaluator.LastMatchedEnemy
+            && !unit.IsVisibleForPlayer;
 
         static UnitEntityData ResolveInternal(TargetDef target, UnitEntityData owner) {
             switch (target.Type) {

@@ -471,7 +471,7 @@
   "help.property.IsDowned": "In diesem Kampf ausgeschaltet, steht danach aber wieder auf. Endgültig Tote zählen nicht.",
   "help.property.ImmuneToCondition": "Kann diesen Zustand gar nicht bekommen. Mit != überspringst du Ziele, bei denen der Zauber verschwendet wäre.",
   "help.property.IsFlying": "Das Spiel behandelt diese Kreatur als fliegend.",
-  "help.property.IsVisible": "Deine Gruppe sieht diesen Gegner gerade: Er ist weder unsichtbar noch im Nebel des Krieges verborgen. Zauber können keinen Gegner anvisieren, den du nicht siehst.",
+  "help.property.IsVisible": "Deine Gruppe sieht diesen Gegner gerade: Er ist weder unsichtbar noch im Nebel des Krieges verborgen. Zauber können keinen Gegner anvisieren, den du nicht siehst. „Nein“ findet Gegner, die deine Gruppe in den letzten zwei Runden aus den Augen verloren hat. Flächenzauber und Laufwege gehen dann an die Stelle, an der der Gegner zuletzt zu sehen war.",
   "help.property.EngagedEnemyCount": "Anzahl der Gegner, die nach den Regeln des Spiels mit der geprüften Einheit im Nahkampf sind.",
   "help.property.IsBeingCastOnByAlly": "Ein anderes Gruppenmitglied wirkt gerade diesen Zauber oder diese Fähigkeit auf die geprüfte Einheit. Mit != wirken nicht zwei Charaktere dasselbe.",
   "help.property.HasEnergyResistance": "Resistent gegen diese Schadensart. Ohne Betrag wird nur geprüft, ob es überhaupt eine Resistenz gibt.|Beispiel: Feuer >= 20 findet Gegner, bei denen Feuerzauber wenig ausrichten.",
