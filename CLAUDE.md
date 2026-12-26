@@ -59,6 +59,8 @@ WrathTactics/
     PlayerCommandGuard # Reference-tracks own commands; gates eval on foreign casts
     ActiveRuleTracker  # DAO priority gate (per-unit)
     TargetingRelations # IsTargeting/IsTargetedBy primitives
+    ControlEffects     # Dominated/Charmed/turned companions; IsOpponent = faction test of every enemy pool
+    EnemySight         # Last-seen places of enemies; what an "Is visible" rule may know
     ResolvedTarget     # Unit XOR Point wrapper returned by TargetResolver
     UnitExtensions     # GetHD / GetEffectiveHD / MatchesClassValue helpers
     ClassProvider      # SSoT for HasClass dropdown + matching
